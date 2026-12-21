@@ -1,0 +1,131 @@
+/* The join form is the same one used by the game, styled as a student pass. */
+.arriving { --edge: clamp(24px, 5vw, 92px); --base: max(60px, 8vh); --amber: #ffcf55; }
+.arriving #hud > :not(#arrival, #game, #foot),
+.arriving #game > :not(#game-body), .arriving #stats { display: none; }
+.arriving #hud {
+  background: linear-gradient(180deg, #040916b8, transparent 23%, transparent 42%, #04091470 65%, #040914ed),
+              linear-gradient(90deg, #050a1970, transparent 48%);
+}
+#hud #arrival { pointer-events: none; }
+#arrival { color: white; text-shadow: 0 2px 16px #010611b3; }
+#arrival button { pointer-events: auto; min-height: 44px; color: white; }
+#arrival header {
+  position: absolute; top: max(22px, 5vh); left: var(--edge); right: var(--edge);
+  display: flex; align-items: center; justify-content: space-between;
+}
+#arrival .wordmark { display: flex; gap: 11px; align-items: center; font-weight: 700; font-size: 21px; letter-spacing: .09em; }
+#arrival .wordmark small { display: block; margin-top: 3px; font: 600 10px var(--ui); letter-spacing: .16em; }
+#arrival svg { width: 42px; fill: none; stroke: var(--amber); stroke-linejoin: round; stroke-width: 2.5; }
+#arrival #explore, #arrival #motion {
+  background: #09122088; border: 1px solid #fff6; border-radius: 24px; font-size: 14px; font-weight: 600;
+  padding: 0 18px; backdrop-filter: blur(10px);
+}
+#arrival #explore span { font-size: 18px; margin-left: 5px; }
+#arrival #motion { position: absolute; top: max(22px, 5vh); right: calc(var(--edge) + 136px); width: 44px; padding: 0; }
+#arrival #explore:hover, #arrival #motion:hover { background: #172439; }
+#arrival .story { position: absolute; bottom: var(--base); left: var(--edge); width: min(46vw, 650px); }
+#arrival .evening { display: flex; align-items: center; gap: 13px; color: var(--amber); font-size: 15px; font-weight: 650; letter-spacing: .16em; }
+#arrival .evening::before { content: ''; width: 32px; height: 3px; background: currentColor; }
+#arrival time { font: bold 16px ui-monospace, monospace; letter-spacing: .06em; }
+#arrival h1 { font-size: clamp(34px, 5.2vw, 86px); line-height: 1.14; letter-spacing: -.035em; margin: 14px 0; }
+#arrival p { font-size: clamp(14px, 1.24vw, 19px); line-height: 1.6; margin: 0; text-wrap: pretty; }
+#arrival nav { display: flex; margin-top: min(4vh, 44px); max-width: 480px; }
+#arrival nav button {
+  flex: 1; background: none; border: 0; position: relative; padding: 22px 0 4px;
+  font-size: 15px; font-weight: 600; color: #dde3ee; text-shadow: 0 1px 6px #000;
+}
+#arrival nav button::before { content: ''; position: absolute; top: 7px; left: 0; width: 100%; height: 2px; background: #fff7; }
+#arrival nav button:first-child::before { left: 50%; width: 50%; }
+#arrival nav button:last-child::before { width: 50%; }
+#arrival nav button::after {
+  content: ''; position: absolute; top: 3px; left: calc(50% - 5px); width: 6px; height: 6px;
+  background: #172238; border-radius: 50%; border: 2px solid;
+}
+#arrival nav button:is([aria-pressed=true], :hover) { color: var(--amber); }
+#arrival nav button[aria-pressed=true]::after { background: currentColor; box-shadow: 0 0 0 4px #ffcf5552; }
+.arriving #game {
+  inset: auto var(--edge) var(--base) auto; width: clamp(330px, 29vw, 410px);
+  max-height: calc(100dvh - 165px); background: #fffaeb; color: #192335;
+  box-shadow: 0 14px 45px #0005; border: 0; border-radius: 18px; overflow: hidden; padding: 0;
+}
+.arriving #game-body { padding: 0; }
+.arriving #join { padding: 22px; font-size: 14px; }
+.arriving #join h3 {
+  font-size: 21px; display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px dashed #a79e87; padding-bottom: 13px; margin: 0 0 12px;
+}
+.arriving #join h3::after { content: '1A  /  FALL 2026'; font: bold 13px ui-monospace, monospace; letter-spacing: .08em; }
+.arriving #join p { color: #535a65; margin-bottom: 14px; font-size: 13px; }
+.arriving #join label { font-weight: 600; }
+.arriving #join :is(input, select, button) {
+  border: 1px solid #17203230; background: #fffefa; border-radius: 9px; color: #192335;
+  font-weight: 500; min-height: 44px; padding: 6px 9px; width: 100%;
+}
+.arriving #join :focus-visible { outline: 3px solid #2463bc; outline-offset: 1px; }
+.arriving #join .dressline { font-size: 12px; color: #535a65; margin: 10px 0; }
+.arriving #join [data-dress] { width: auto; padding: 6px 16px; }
+.arriving #join [type=submit] { background: var(--amber); font-size: 16px; font-weight: 700; }
+.arriving #join [type=submit]::after { content: '  →'; margin-left: 10px; }
+.arriving #join button:hover { border-color: #101b30; }
+.arriving #foot { inset: auto var(--edge) 16px; justify-content: end; color: #ccd3de; }
+.arriving #foot span:last-child { background: none; padding: 0; }
+@media (max-width: 720px) and (min-height: 521px) {
+  .arriving { --edge: 16px; --base: calc(32px + env(safe-area-inset-bottom)); }
+  .arriving #hud { background: linear-gradient(#050c19be, transparent 21%, transparent 33%, #060c18d9 67%, #050b16); }
+  #arrival header, #arrival #motion { top: calc(14px + env(safe-area-inset-top)); }
+  #arrival .wordmark { font-size: 16px; gap: 6px; }
+  #arrival .wordmark small { font-size: 8px; letter-spacing: .08em; }
+  #arrival svg { width: 30px; }
+  #arrival #explore { padding: 0 12px; font-size: 13px; }
+  #arrival #motion { right: calc(var(--edge) + 110px); }
+  #arrival .story { bottom: calc(var(--base) + 185px); width: auto; right: var(--edge); }
+  #arrival .evening { font-size: 12px; gap: 9px; }
+  #arrival time { font-size: 13px; }
+  #arrival h1 { margin: 7px 0; font-size: clamp(30px, 9.3vw, 46px); }
+  #arrival p { font-size: 13px; }
+  #arrival nav { margin: 14px auto; }
+  #arrival nav button { font-size: 13px; }
+  .arriving #game { left: var(--edge); width: auto; border-radius: 14px; }
+  .arriving #join { padding: 12px; display: grid; grid-template-columns: 32% minmax(0, 1fr); gap: 8px; }
+  .arriving #join h3 { grid-column: 1/-1; font-size: 16px; margin: 0; padding-bottom: 8px; }
+  .arriving #join h3::after { font-size: 11px; }
+  .arriving #join p, .arriving #join #look-note { display: none; }
+  .arriving #join label { display: flex; flex-direction: column; align-items: stretch; font-size: 11px; gap: 2px; margin: 0; min-width: 0; }
+  .arriving #join :is(input, select) { font-size: 16px; }
+  .arriving #join select { text-overflow: ellipsis; }
+  .arriving #join .dressline, .arriving #join button { margin: 0; }
+  .arriving #join [data-dress] { width: 100%; padding: 0; }
+  .arriving #foot { bottom: calc(9px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 650px) and (max-width: 720px) {
+  #arrival p { display: none; }
+  #arrival nav { margin: 6px auto; }
+}
+@media (max-height: 520px) {
+  .arriving { --edge: max(14px, env(safe-area-inset-left)); --base: 30px; }
+  #arrival header, #arrival #motion { top: 8px; }
+  #arrival .story { width: calc(100% - 2 * var(--edge) - 296px); }
+  #arrival h1 { font-size: clamp(18px, 4vw, 36px); }
+  #arrival p, .arriving #join p, .arriving #join #look-note { display: none; }
+  #arrival nav button { font-size: 12px; }
+  .arriving #game { width: 280px; max-height: calc(100dvh - 94px); }
+  .arriving #join { padding: 10px; }
+  .arriving #join h3 { font-size: 16px; padding-bottom: 6px; margin: 0; }
+  .arriving #join .dressline { display: inline-flex; width: 36%; margin: 0; }
+  .arriving #join [type=submit] { width: 62%; margin: 0; }
+  .arriving #foot { bottom: 6px; }
+}
+@media (max-width: 359px) {
+  #arrival svg { display: none; }
+  #arrival .wordmark small { letter-spacing: 0; }
+}
+
+#arrival #building-tour {
+  position:absolute; top:calc(max(22px,5vh) + 54px); right:var(--edge);
+  display:flex; align-items:center; min-height:44px; padding:0 16px; pointer-events:auto;
+  color:#ffe39e; font:600 14px var(--ui); text-decoration:none; border-radius:24px;
+  background:#091220bd; border:1px solid #ffda885a; backdrop-filter:blur(9px);
+}
+#arrival #building-tour:hover{background:#172439}
+@media(max-width:720px){#arrival #building-tour{top:calc(66px + env(safe-area-inset-top));font-size:13px}}
+@media(max-height:520px){#arrival #building-tour{top:59px;left:var(--edge);right:auto}}

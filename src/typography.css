@@ -1,0 +1,81 @@
+/* Local system type only. Keep dense controls readable in either language. */
+html:root {
+ --ui: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+ --hand: var(--ui);
+ --gold:#f2d493; --dim:#c0c9d6; --ink:#f2f3f6; --glass:rgba(12,20,32,.79);
+ font-synthesis: none;
+}
+body { font-variant-numeric:tabular-nums; }
+html button, html input, html select, html [data-language]{font-family:var(--ui);font-weight:500}
+html b,html strong{font-weight:600}
+html:lang(zh) :is(button,label,h2,h3){letter-spacing:.025em}
+html:lang(en) :is(button,label,h2,h3){letter-spacing:-.012em}
+html .arriving{--amber:#ffda90}
+html #arrival header .wordmark {letter-spacing:.025em;font-weight:500;line-height:1.14}
+html:lang(en) #arrival header .wordmark {font-weight:500;letter-spacing:-.04em}
+html #arrival .wordmark small,html:lang(en) #arrival .wordmark small{font-size:10px;opacity:.8;font-weight:400;letter-spacing:.13em;margin-top:6px}
+html #arrival .story h1{font-size:clamp(32px,4.72vw,78px);letter-spacing:.012em;font-weight:400;line-height:1.2;margin:.26em 0 .3em;text-wrap:balance}
+html:lang(en) #arrival .story h1{font-size:clamp(35px,5.25vw,88px);letter-spacing:-.054em;line-height:1.05;font-weight:400}
+html #arrival .evening, html #arrival time{font-family:var(--ui);font-weight:500;letter-spacing:.07em;font-size:14px}
+html #arrival .evening::before{width:24px;height:1px}
+html #arrival .story p{font-weight:400;line-height:1.6;color:#e7ebf1}
+html #arrival nav button{font-weight:400;letter-spacing:.01em}
+html #arrival nav button::before{height:1px}
+html #arrival nav button::after{border-width:1px}
+html #arrival :is(#explore,#building-tour,[data-language],#motion){font-weight:500;border-radius:9px;letter-spacing:0;color:#fff8e9;background:#0d17278a;border-color:#ffffff40}
+html #arrival #building-tour{border:0;color:var(--amber)}
+html .arriving #game{background:#fbfaf6;border-radius:13px;color:#172334}
+html .arriving #join h3{font-weight:500;letter-spacing:-.012em;border-bottom:1px solid #1723342e}
+html .arriving #join h3::after{font-family:var(--ui);font-weight:500;font-size:11px;color:#536377;letter-spacing:.09em}
+html .arriving #join p{line-height:1.55;color:#516072}
+html .arriving #join label{font-weight:500}
+html .arriving #join :is(select,input){font-weight:400;background:white;border-radius:6px}
+html .arriving #join button{border-radius:6px}
+html .arriving #join [type=submit]{color:#fffaf2;background:#192c41;font-weight:500}
+html .arriving #join [type=submit]:hover{background:#243f5c}
+html .arriving #join [type=submit]::after{color:var(--amber)}
+html #brand h1, html:lang(en) #brand h1 {font-weight:500;letter-spacing:-.02em;font-size:clamp(17px,1.5vw,24px)}
+html #brand h1 span{font-weight:400;color:#ffdc9c}
+html #brand p{letter-spacing:.025em}
+html #game h4,html #panel h2,html #card-game h4{font-size:12px;letter-spacing:.04em;font-weight:500;color:#dce5ef}
+html :is(#panel,#game,#class,#dresser) button.on{font-weight:500;background:var(--gold)}
+html #clock-t{font-weight:500;letter-spacing:-.014em}
+html #game .hint,html #panel .tip{line-height:1.55}
+html #gallery,html #classroom,html #classroom nav :is(button,a){font-family:var(--ui);font-weight:500}
+html #gallery :is(a,button,select),html #classroom nav :is(button,a){border-radius:8px}
+html #short .lines h1,html #film .t1{font-weight:500;letter-spacing:.005em}
+html #film-cap{font-size:clamp(18px,3.35vh,44px);letter-spacing:.015em;font-weight:400}
+html #tour-place span,html #tour-howto h2{letter-spacing:.11em}
+@media(min-width:950px) and (min-height:670px){
+ html .arriving #join{padding:26px}html .arriving #join h3{font-size:23px;padding-bottom:17px}
+ html #game-body{line-height:1.55}html #panel .tog{margin:9px 0}
+ html #arrival header #motion{right:calc(var(--edge) + 154px)}
+}
+@media(max-width:720px){
+ html #arrival .story h1{font-size:clamp(28px,8.35vw,44px);margin:7px 0 8px}
+ html:lang(en) #arrival .story h1{font-size:clamp(26px,8.4vw,42px)}
+ html #arrival .evening,html #arrival time{font-size:12px}
+ html #arrival header .wordmark small{font-size:8px}
+ html #arrival .story p{font-size:13px}
+ html .arriving #join h3::after{font-size:10px}
+ html #arrival nav button{letter-spacing:0}
+}
+@media(max-height:520px){
+ html #arrival .story h1,html:lang(en) #arrival .story h1{font-size:clamp(18px,4vw,34px)}
+}
+
+/* The same silhouette as the title in the film, with a pink tie between the folds. */
+html body #brand h1.watlife, .watlife {
+ display:inline-flex;align-items:center;gap:.12em;white-space:nowrap;
+ color:#fff9ed;font:700 28px/1 'Helvetica Neue',Arial,sans-serif;
+ letter-spacing:-.047em;font-kerning:normal;
+}
+.watlife::before{content:"";display:inline-block;width:1em;height:1em;background:url('/watlife.svg') no-repeat center/contain}
+#loading .watlife{font-size:36px}
+html #arrival header .wordmark small{font-size:11px;letter-spacing:.07em}
+#about-watlife{margin-top:12px;border-top:1px solid #ffffff24;color:var(--dim);font-size:13px;line-height:1.6}
+#about-watlife summary{padding:11px 0 3px;cursor:pointer;color:var(--warm)}
+#about-watlife p{margin:.6em 0}
+@media(max-width:900px){#arrival .watlife{font-size:23px}}
+@media(max-width:720px){#arrival .watlife{font-size:21px}html #arrival header .wordmark small{display:none}}
+@media(max-width:365px){#arrival .watlife{font-size:17px}}

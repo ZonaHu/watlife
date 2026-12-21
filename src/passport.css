@@ -1,0 +1,64 @@
+#panel #passport-btn{margin-top:8px;width:100%;display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px}
+#passport-btn svg{width:25px}
+#passport-btn b{margin-left:auto;color:#ffdf97;font-variant-numeric:tabular-nums}
+#passport{padding:0;border:0;border-radius:22px;background:#faf6eb;color:#172e37;width:min(418px,94vw);max-width:none;max-height:94dvh;box-shadow:0 24px 90px #0008;overscroll-behavior:contain;font:14px/1.42 var(--ui);font-variant-numeric:tabular-nums}
+#passport::backdrop{background:#061220a8;backdrop-filter:blur(7px)}
+#passport:not([open]),#passport [hidden]{display:none}
+#passport header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:#173944;color:#fff8e6;padding:7px 12px}
+#passport h2{font-size:18px;margin:0 6px;font-weight:600;outline:0}
+#passport button,#passport .action{border:0;border-radius:12px;cursor:pointer;min-width:44px;min-height:44px;padding:7px;color:inherit;font:inherit;touch-action:manipulation}
+#passport header button{font-size:22px;line-height:1;background:#ffffff14}
+#passport :is(button,a):focus-visible{outline:3px solid #df945a;outline-offset:-3px}
+#passport .page{padding:clamp(12px,4vw,22px)}
+#passport p{margin:0 0 14px;text-wrap:pretty}
+#passport .page>svg{width:100%;height:auto;border-radius:14px;margin-bottom:14px}
+#passport .stop,#passport .stripe{display:grid;grid-template-columns:54px 1fr auto;align-items:center;text-align:left;width:100%;gap:12px;padding:15px 0}
+#passport .stripe{color:#1c464a;background:#e4ebdc;border-radius:14px;padding:10px;margin-bottom:8px}
+#passport .stripe b{font-size:21px;letter-spacing:-1px}
+#passport .stop{background:none;border-radius:0;border-bottom:1px solid #26353826}
+#passport .stop:hover{background:#f3eddf}
+#passport .stop strong{font-size:16px}
+#passport small,#passport footer{display:block;color:#506568;font-size:13px;margin-top:4px}
+#passport .stop b{font-size:20px;color:#26776b}
+#passport footer{text-align:center;margin-top:16px;font-size:12px}
+#passport .seal{display:grid;place-items:center;border:1.5px dashed #86968d;border-radius:50%;aspect-ratio:1}
+#passport .seal svg{width:72%}
+#passport .inked{border:3px double #24786e;background:#d0e9d9;transform:rotate(-12deg)}
+#passport .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#passport .cards button{min-width:0;aspect-ratio:1;background:#23515b;box-shadow:inset 0 0 0 4px #23515b,inset 0 0 0 5px #ffffff3d;color:#f7d18a;font:bold 22px Georgia;display:grid;place-items:center}
+#passport .cards button.revealed{background:#f7deb1;box-shadow:none}
+#passport .cards svg{width:100%;height:100%}
+#passport .cards button:disabled{background:#d1e7db;cursor:default}
+#passport .action{display:grid;place-items:center;background:#173944;color:#fff9eb;width:100%;font-weight:600;margin-top:14px;text-decoration:none}
+#passport label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+#passport [role=status]{text-align:center;margin:12px 0 0;font-size:14px}
+#passport .court{position:relative;display:block;width:100%;height:clamp(180px,34dvh,310px);overflow:hidden;background:#226860;box-shadow:inset 0 0 0 9px #226860,inset 0 0 0 11px #f4ecd6}
+#passport .court svg{width:20%;position:absolute;top:3%;left:27%}
+#passport .court svg:last-child{top:auto;bottom:3%;left:53%;transform:rotate(-36deg)}
+#passport .court.ready svg:last-child{transform:rotate(-72deg)}
+#passport .court i{position:absolute;display:block;pointer-events:none}
+#passport .net{width:100%;height:8px;top:48%;left:0;border-block:2px solid #fff8df;background:repeating-linear-gradient(90deg,#162f3a 0 3px,#fff8df 3px 4px)}
+#passport .zone{inset:68.72% 11px 10%;border-block:2px dashed #ffe89d;background:#ffcb5333}
+#passport .ready .zone{background:#fbd163a8;border-style:solid}
+#passport .ball{border-radius:100%;width:23px;height:23px;top:14%;left:50%;background:radial-gradient(circle at 30% 30%,#fffbbc,#ffd22f 60%,#d99117);box-shadow:0 6px 5px #05283280;transform:translate(-50%,-50%);z-index:1}
+#passport.finding{inset:0;margin:0;max-height:none;width:100%;height:100dvh;background:transparent;color:white;box-shadow:none;border-radius:0}
+#passport.finding::backdrop{background:none;backdrop-filter:none}
+body:has(#passport.finding[open]) :is(#hud,#bubbles){visibility:hidden}
+#passport.finding header{background:#091727bf;padding-top:max(8px,env(safe-area-inset-top))}
+#passport .hunt-bar{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,380px);padding:10px 14px;border-radius:18px;background:#091727e8;text-align:center}
+#passport .hunt-bar p{margin:0 0 8px}
+#passport .hunt-bar nav{display:flex;gap:6px}
+#passport nav button{flex:1}
+#passport nav button[aria-pressed=true]{background:#ffda90;color:#132f3d}
+#passport .tie{position:absolute;transform:translate(-50%,-50%);width:max(44px,6vh);height:34dvh;background:none}
+#passport .tie.found::after{content:'✓';display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#ffe3a3;color:#0f3f40;font-size:24px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+@media(max-height:550px){#passport .court{height:36dvh}#passport .cards{max-width:242px;margin:auto}#passport .page{padding:10px}#passport .hunt-bar{bottom:5px;padding:5px}#passport .hunt-bar p{margin:0 0 4px}}
+#passport .swap{margin-top:8px;width:100%;color:#614016;background:#f5e4ba}
+#passport button{-webkit-tap-highlight-color:transparent}
+#passport .tie{width:max(52px,10dvh);height:47dvh}
+#passport .court .zone{background:#ebbf512e}
+#passport .court.ready .zone{background:#ffce5cc2}
+#passport .court:active{box-shadow:inset 0 0 0 9px #226860,inset 0 0 0 12px #ffde85}
+#panel #trips-btn{width:100%;margin-top:7px;min-height:42px}
+#passport .more-trips{width:100%;margin-top:12px;background:#e4eadb;color:#163e44;font-weight:bold}
+#card button[data-pass]{margin:6px 6px 0 0;min-height:44px}

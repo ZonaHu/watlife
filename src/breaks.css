@@ -1,0 +1,51 @@
+#passport.breaks{width:min(456px,95vw);max-height:95dvh}
+#passport .field{padding:16px}
+#passport .season,#passport .ch-hud,#passport .folio,#passport .stepper,#passport .ch-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#passport .season{font-size:12px;color:#406963}
+#passport .trips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#passport .trips button,#passport .result{position:relative;text-align:left;min-height:clamp(85px,13dvh,118px);display:flex;flex-direction:column;justify-content:end;padding:12px;color:#fffaed;background:linear-gradient(0deg,#0b2432fa,#142e3abb 43%,#10304022),var(--pic) center 47%/cover}
+#passport .trips button:last-child{grid-column:span 2;min-height:75px}
+#passport .trips strong{font-size:clamp(15px,4vw,18px);line-height:1.18}
+#passport .trips small,#passport .result span{font-size:11px;color:#ffe3aa;margin:0 0 4px}
+#passport .trips i{position:absolute;top:6px;right:7px;background:#143243b8;border-radius:20px;padding:3px 8px;font:600 12px var(--ui)}
+#passport .result{min-height:150px;border-radius:14px;font-size:24px;margin:0 0 12px}
+#passport .split{background:#e7ecdd;padding:14px;border-radius:14px}
+#passport .split strong{display:block;font-size:16px;margin-top:6px}
+#passport .again,#passport .ch-lanes{display:flex;gap:8px;margin-top:10px}
+#passport .again button,#passport .ch-lanes button{flex:1}
+#passport .field button:not(.action,[data-go],.tale),#passport .again button,#passport .field .quiet{background:#e0eae3;font-weight:600}
+#passport .field button:disabled{opacity:.52;cursor:default}
+#passport .field button:enabled:hover{filter:brightness(.93)}
+#passport .field .quiet{width:100%;margin-top:10px}
+#passport .field [aria-pressed=true]:not(.action){background:#1d5a54!important;color:#fff2ca}
+#passport .track{width:100%;height:clamp(194px,48dvh,432px);border-radius:13px;display:block;background:#9cce99;touch-action:manipulation;cursor:pointer}
+#passport .chase{text-align:center}
+#passport .ch-hud b{font-size:13px;color:#32675f}
+#passport .ch-controls{margin:10px 0 0}
+#passport .ch-controls label{min-width:90px}
+#passport .ch-controls .action{margin-top:0}
+#passport .chase input{width:19px;height:19px;accent-color:#255c52}
+#passport .chase [role=status]{min-height:40px;margin-top:7px;font-size:13px}
+#passport .window{text-align:center;color:#614d22;padding:7px;border-radius:9px;background:linear-gradient(#ffdb88,#f9ebbf);font-weight:600}
+#passport .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+#passport .seats button{min-height:58px;border:1px solid #bdd1c7;box-shadow:0 3px #a3c0ae}
+#passport .seats b{font-size:22px;display:block;line-height:1}
+#passport .seats button:nth-child(4n+2){margin-right:6px}
+#passport .stepper{margin:6px 0 0;font-size:19px}
+#passport .meal{width:100%;max-height:32dvh}
+#passport .field input[type=range]{width:100%;height:44px;accent-color:#bc4827}
+#passport .links{display:grid;grid-template-rows:repeat(5,1fr);padding:0;position:relative;background:#183942;border-radius:16px;height:clamp(214px,40dvh,300px)}
+#passport .links>div{display:flex;align-items:center;justify-content:space-around;z-index:1}
+#passport .links span{padding:6px;background:#28525e;color:#e2ede5;font-weight:600;border-radius:8px;text-align:center;width:60px}
+#passport .links span.here{background:#ffdb94;color:#163445}
+#passport .links svg{position:absolute;inset:0;width:100%;height:100%}
+#passport .legends{background:linear-gradient(130deg,#96cabc,#ffdda6);border-radius:15px;display:flex;align-items:center;justify-content:space-evenly;margin-bottom:14px}
+#passport .legends.night{background:linear-gradient(125deg,#355682,#23243d);color:#fff3d7}
+#passport .legends svg{width:95px}
+#passport button.tale{width:100%;text-align:left;padding:11px 14px;margin:0 0 6px;background:#e5ecde}
+#passport .field canvas{display:block;width:100%;height:auto;max-height:54dvh;object-fit:contain;margin:auto;border-radius:12px;position:static;pointer-events:none}
+#passport-btn+button{width:100%;margin-top:7px}
+#passport .more-trips{width:100%;margin-top:12px;background:#e4eadb;color:#163e44;font-weight:bold}
+@media(max-height:650px){#passport .field{padding:10px}#passport .trips{gap:6px}#passport .trips button{padding:8px}#passport .track{height:41dvh}#passport .ch-hud{margin-bottom:4px}#passport .ch-lanes{margin-top:5px}}
+@media(max-height:460px) and (min-width:590px){#passport.breaks:has(.chase){width:min(710px,94vw)}#passport .chase{display:grid;grid-template-columns:45% 1fr;gap:6px 15px;align-items:center}#passport .track{height:64dvh;grid-column:1;grid-row:1/6}#passport .ch-hud,#passport .ch-lanes,#passport .ch-controls{margin:0}#passport .chase [role=status]{margin:0}}
+@media(max-height:620px){#passport .field canvas{max-height:49dvh}}

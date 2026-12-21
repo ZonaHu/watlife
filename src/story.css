@@ -1,0 +1,45 @@
+.story-mode #hud, .story-mode #film { display: none; }
+#short {
+  position: fixed; inset: 0; color: #fff; --unit: min(1vw, 0.72vh);
+  background: linear-gradient(180deg, #06112aa1, transparent 25%, transparent 42%, #06122966 59%, #030b1ae6 89%);
+}
+#short .byline, #short footer, #short .lines { position: absolute; left: 7%; right: 7%; text-shadow: 0 2px 18px #000b; }
+#short .byline { top: max(7%, env(safe-area-inset-top)); font-size: max(12px, 3.2 * var(--unit)); font-weight: 650; letter-spacing: .08em; }
+#short .byline span { display: inline-block; background: #ffce50; color: #121b2c; padding: .23em .48em; border-radius: 3px; text-shadow: none; }
+#short footer { bottom: max(3%, env(safe-area-inset-bottom)); font-size: max(10px, 2.45 * var(--unit)); color: #d8deec; }
+#short .lines { bottom: 21%; }
+#short .lines b { font-size: max(14px, 3.9 * var(--unit)); letter-spacing: .06em; }
+#short .lines b::before { content: ''; display: inline-block; width: 1.8em; height: 3px; background: #ffce50; margin: 0 .7em .28em 0; }
+#short .lines h1 { margin: .34em 0 0; font-size: calc(8.6 * var(--unit)); letter-spacing: -.025em; line-height: 1.3; font-weight: 800; }
+#short .lines span { display: block; color: #ffd565; }
+#short[data-shot="6"] .lines span { margin: .25em 0 .55em; font-size: .68em; letter-spacing: .005em; }
+#short .lines small { font-size: max(12px, 3.6 * var(--unit)); }
+#short .case {
+  position: absolute; bottom: 18%; left: 7%; width: min(86%, 64vh); padding: 1em;
+  font-size: max(14px, 4 * var(--unit)); border: 1px solid #fff4; background: #0a1427ec;
+  border-radius: 1em; max-height: 64dvh; overflow: auto;
+}
+#short .case button { transition: none; border-radius: .55em; padding: .75em; }
+#short .case.reveal button[data-answer="1"], #short .case.reveal button[data-answer="1"] b { color: #131f34; background: #ffce50; font-weight: 700; }
+#short nav { position: absolute; bottom: max(7%, calc(env(safe-area-inset-bottom) + 28px)); left: 7%; right: 7%; display: flex; gap: 8px; }
+#short nav :is(button,a) { color: white; background: #152236dc; padding: .6em 1.05em; min-height: 44px; border-radius: 30px; border: 1px solid #fff5; font-size: 14px; }
+#short nav a { text-decoration: none; display: grid; align-content: center; font-weight: bold; color: #102032; background: #ffcf55; }
+#short nav :is(button,a):hover { border-color: #ffcf55; }
+#short .track { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 4px #010714d9); }
+#short .track text { fill: #fff; font: bold 17px system-ui; text-anchor: middle; stroke: #111c2f; stroke-width: 4px; paint-order: stroke; }
+#short .fade { position: absolute; inset: 0; background: #050a14; pointer-events: none; }
+@media (orientation: landscape) {
+  #short .case { width: min(49vw, 510px); bottom: 17%; max-height: 68dvh; font-size: clamp(14px, 2.1vh, 18px); }
+  #short .lines h1 { font-size: 7.6vh; }
+  #short nav { bottom: 7%; }
+}
+@media (max-height: 560px) {
+  #short .case { top: 4%; bottom: auto; max-height: 73dvh; }
+  #short[data-shot="4"] .byline { display: none; }
+  #short nav { bottom: 8%; }
+  #short footer { bottom: 1%; }
+  #short .lines { bottom: 27%; }
+}
+@media (max-width: 370px) {
+  #short nav :is(button,a) { padding-inline: .72em; }
+}

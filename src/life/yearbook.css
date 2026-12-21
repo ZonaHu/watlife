@@ -1,0 +1,41 @@
+#yearbook{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(920px,96vw);max-height:94dvh;overflow:auto;background:#0e192a;color:#fff7e6;padding:0;border:1px solid #ffffff26;border-radius:20px;overscroll-behavior:contain;font:15px/1.45 var(--ui)}
+#yearbook::backdrop{background:#020a18ca;backdrop-filter:blur(6px)}
+#yearbook .yb-grid{display:grid;grid-template-columns:1.04fr 1fr;align-items:start}
+#yearbook .yb-art{position:sticky;top:0;background:#081326}
+#yearbook img{display:block;width:100%;aspect-ratio:3/4;user-select:auto;-webkit-touch-callout:default}
+#yearbook section{padding:40px 30px 23px}
+#yearbook button,#yearbook a,#yearbook select{cursor:pointer;box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;font:500 15px var(--ui);min-height:44px;color:inherit;text-decoration:none;border-radius:12px;border:1px solid #a3b7ca47;background:#152438;padding:0 15px}
+#yearbook button[hidden]{display:none}
+#yearbook .yb-close{position:absolute;right:10px;top:10px;width:44px;font-size:24px;border-radius:50%;background:#091325e8}
+#yearbook small{color:#f9d38b;font-weight:550;font-size:12px;letter-spacing:.08em;display:block}
+#yearbook h2{font:400 clamp(32px,4vw,48px)/1.05 Georgia,'Songti SC',serif;margin:17px 0 10px}
+#yearbook p,#yearbook .yb-note{font-size:14px;color:#c9d4df;margin:10px 0}
+#yearbook .yb-scenes,#yearbook .yb-tools{display:flex;gap:7px;margin:20px 0}
+#yearbook .yb-tools{margin-bottom:8px}
+#yearbook .yb-tools>*,#yearbook .yb-scenes button{flex:1}
+#yearbook button[aria-pressed=true]{border-color:#ffd785;color:#ffda8c;background:#ffda880e}
+#yearbook select{display:block;margin-top:7px;width:100%;font-size:16px}
+#yearbook a[href]{background:#ffdb85;color:#141e2b;font-weight:600}
+#yearbook .yb-note{font-size:12px}
+#yearbook details{margin-top:18px;border-top:1px solid #fff2}
+#yearbook summary{padding:15px 0;cursor:pointer}
+#yearbook ol{margin:0 0 0 7px;list-style:none;border-left:1px solid #ffdf9f70;padding:0}
+#yearbook li{padding:0 0 18px 20px;position:relative}
+#yearbook li:before{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#ffdb85;left:-4px;top:5px}
+@media(max-width:705px){
+ #yearbook .yb-grid{display:block}
+ #yearbook .yb-art{position:static}
+ #yearbook img{width:min(100%,40dvh);margin:auto}
+ #yearbook section{padding:14px 16px 20px}
+ #yearbook h2{margin:6px 0 2px;font-size:28px}
+ #yearbook .yb-tools,#yearbook .yb-scenes{margin:10px 0}
+ #yearbook p{margin:6px 0;font-size:13px}
+ #yearbook button,#yearbook a{padding-inline:7px;font-size:14px}
+}
+#yearbook li span{display:block;color:#c7d3e0;font-size:13px;margin-top:4px}
+#yearbook li span:last-child{color:#abddcf}
+@media(max-width:705px){
+ #yearbook .yb-close{right:4px;top:4px;background:#132135a8}
+ #yearbook .yb-art{padding-top:42px}
+ #yearbook img{width:min(100%,36dvh)}
+}

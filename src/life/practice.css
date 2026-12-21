@@ -1,0 +1,30 @@
+#game .practice-start, #practice-dialog form button {
+  background: #ffcf55; color: #172037; font-weight: 650; width: 100%;
+  min-height: 44px; margin-bottom: 12px; font-size: 14px;
+}
+.practice-start b { float: right; }
+#practice-dialog::backdrop { background: #080d18ab; backdrop-filter: blur(5px); }
+#practice-dialog {
+  width: min(94vw, 450px); padding: 16px; border-radius: 18px; max-height: 92dvh;
+  background: #111a29; color: white; border: 1px solid #ffffff38;
+}
+#practice-dialog form { margin-top: 12px; }
+.case { text-align: left; font-size: 16px; color: #fff; }
+.case-label { color: #ffcf55; font-size: .85em; letter-spacing: .09em; font-weight: bold; }
+.case h2 { font-size: 1.28em; margin: .4em 0 .7em; }
+.case button, .case summary, .iv-review summary, .case a {
+  font-size: .95em; display: flex; align-items: center; gap: .7em;
+  min-height: 44px; width: 100%; padding: .55em .7em; text-align: left; cursor: pointer;
+}
+.case button + button { margin-top: .46em; }
+.case button b { font: 700 1.05em monospace; color: #ffcf55; }
+.case button:hover { background: #ffffff29; }
+.case p, .case blockquote { line-height: 1.55; margin: .6em 0; }
+.case blockquote { padding: .75em 1em; border-left: 3px solid #ffcf55; background: #ffcf5512; font-size: .94em; }
+.case blockquote b { display: block; color: #ffcf55; margin-bottom: .25em; }
+.case-actions { display: flex; gap: 8px; }
+.case .case-actions button { margin: 0; justify-content: center; }
+.case summary, .case a, .iv-review summary { padding-inline: 0; color: #ffda85; }
+.case summary::before, .iv-review summary::before { content: '+'; }
+.case details[open] summary::before, .iv-review[open] summary::before { content: '−'; }
+.case small, #practice-dialog small { display: block; color: #bac3d3; font-size: .79em; }

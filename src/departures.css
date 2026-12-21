@@ -1,0 +1,63 @@
+body.wl-home #arrival :is(.story,.arrival-links),body.arriving.wl-home #hud #game{display:none!important}
+body.arriving.wl-home #hud{background:linear-gradient(0deg,#070f1ef2,transparent 66%),linear-gradient(90deg,#071020ac,transparent 65%),linear-gradient(#050e1db0,transparent 28%)}
+#arrival #wl-back{background:#121e30ee;border:1px solid #fff3;border-radius:20px;padding:0 14px;font-size:14px}
+#arrival .wl-start{position:absolute;inset:auto var(--edge) max(7vh,60px);pointer-events:auto;max-width:1450px;margin:auto}
+#arrival .wl-kicker{font:600 12px var(--ui);letter-spacing:.19em;color:#ffdc8c;display:flex;align-items:center;gap:14px}
+#arrival .wl-kicker:before{content:'';background:#ffcf55;width:30px;height:2px}
+html #arrival .wl-welcome h2{font:400 clamp(42px,6.45vw,106px)/1.1 Georgia,'Songti SC',serif;margin:14px 0 4vh;letter-spacing:-.045em;text-shadow:0 3px 28px #050b19b0;color:#fff9e8}
+#arrival .wl-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#101d2be8;backdrop-filter:blur(18px);border:1px solid #fffcdf3d;border-radius:20px;overflow:hidden}
+#arrival .wl-choices button{display:flex;align-items:center;text-align:left;border:0;background:none;gap:1.15vw;padding:clamp(19px,2.2vw,36px) clamp(15px,2.1vw,36px);line-height:1.28;transition:background .17s}
+#arrival .wl-choices button+button{border-left:1px solid #fff2}
+#arrival .wl-choices button:first-child{background:#ffdc86;color:#141e2b}
+#arrival .wl-choices button:hover{background:#253950}
+#arrival .wl-choices button:first-child:hover{background:#ffe5a7}
+#arrival .wl-choices b{font-size:clamp(17px,1.48vw,25px);letter-spacing:-.025em;font-weight:580}
+#arrival .wl-choices small{display:block;color:#cfdae7;font-size:clamp(12px,.97vw,16px);margin-top:6px}
+#arrival .wl-choices button:first-child small{color:#483919}
+#arrival .wl-number{font:italic 21px Georgia;color:#ffdc86}
+#arrival .wl-choices button:first-child .wl-number{color:inherit}
+#arrival .wl-choices i{font:23px Georgia;margin-left:auto}
+#arrival .wl-more{display:flex;align-items:center;margin-top:9px;gap:22px}
+#arrival .wl-more button{font-size:14px;padding:0 2px;color:#fff6dc;border:none;background:none;text-shadow:0 1px 5px #020815}
+#arrival .wl-more button:hover{text-decoration:underline}
+#arrival .wl-start button:focus-visible{outline:3px solid #60cdeb;outline-offset:-4px}
+@media(max-width:900px) and (min-height:521px){
+ #arrival .wl-start{bottom:calc(32px + env(safe-area-inset-bottom));max-width:540px}
+ #arrival .wl-choices{grid-template-columns:1fr;border-radius:17px}
+ #arrival .wl-choices button{gap:15px;padding:clamp(11px,1.9vh,18px) 18px}
+ #arrival .wl-choices button+button{border-left:0;border-top:1px solid #fff2}
+ #arrival .wl-choices b{font-size:18px}
+ #arrival .wl-choices small{margin-top:3px;font-size:13px}
+ #arrival .wl-more{gap:6px;justify-content:space-between;margin:4px 3px 0}
+ #arrival .wl-more button{font-size:13px}
+ html #arrival .wl-welcome h2{font-size:clamp(33px,11.2vw,58px);margin:10px 0 19px}
+ body.arriving.wl-home #hud{background:linear-gradient(0deg,#061020fa,transparent 80%),linear-gradient(#040a17cb,transparent 26%)}
+}
+@media(max-width:370px){
+ #arrival .wl-choices button{gap:11px;padding:10px 12px}
+ #arrival .wl-choices b{font-size:16px}
+ #arrival .wl-choices small,#arrival .wl-more button{font-size:11px}
+ #arrival .wl-choices i{font-size:16px}
+ #arrival .arrival-links{gap:4px}
+ #arrival .arrival-links :is(#wl-back,#try-paths,#building-tour){font-size:12px;padding:0 8px}
+}
+@media(max-height:520px){
+ #arrival .wl-start{bottom:24px}
+ #arrival .wl-kicker,#arrival .wl-choices .wl-number,#arrival .wl-choices i{display:none}
+ #arrival .wl-choices button{padding:11px}
+ #arrival .wl-choices b{font-size:15px}
+ #arrival .wl-more{margin-top:0}
+ html #arrival .wl-welcome h2{font-size:32px;margin:0 0 12px}
+}
+#arrival .wl-choices button{border-radius:0}
+@media(max-height:420px){#arrival .wl-more button{min-height:38px}}
+#arrival .wl-start .wl-future{position:absolute;right:0;bottom:0;padding:0 16px;border-radius:35px;background:#102337c9;color:#ffda88;border:1px solid #ffda8866;font-size:15px}
+#arrival .wl-start .wl-future i{margin-left:9px;font:18px Georgia}
+#arrival .wl-start .wl-future:hover{background:#1f344d}
+@media(max-width:720px){
+ #arrival .wl-start .wl-future{position:static;display:flex;justify-content:center;align-items:center;width:100%;margin-top:7px;font-size:14px}
+}
+@media(max-width:720px) and (max-height:520px){
+ #arrival .wl-start .wl-future{display:block;position:absolute;right:0;top:-16px;width:auto}
+ #arrival .wl-welcome h2{max-width:60%}
+}

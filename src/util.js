@@ -1,0 +1,222 @@
+import * as THREE from 'three';
+
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const smooth = (t) => t * t * (3 - 2 * t);
+export const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+/** flat [x,z,x,z,...] -> [[x,z],...] */
+export function unflat(fl) {
+  const out = [];
+  for (let i = 0; i < fl.length; i += 2) out.push([fl[i], fl[i + 1]]);
+  return out;
+}
+
+export function signedArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+
+export function pointInPoly(x, z, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [x1, z1] = pts[i], [x2, z2] = pts[j];
+    if (z1 > z !== z2 > z && x < ((x2 - x1) * (z - z1)) / (z2 - z1) + x1) c = !c;
+  }
+  return c;
+}
+
+/** Accumulates indexed triangles with arbitrary extra attributes. */
+export class GeoBuilder {
+  constructor(extra = {}) {
+    this.pos = [];
+    this.nor = [];
+    this.col = [];
+    this.idx = [];
+    this.extra = {};
+    this.sizes = extra;
+    for (const k of Object.keys(extra)) this.extra[k] = [];
+    this.n = 0;
+  }
+  vert(x, y, z, nx, ny, nz, c, ex) {
+    this.pos.push(x, y, z);
+    this.nor.push(nx, ny, nz);
+    this.col.push(c.r, c.g, c.b);
+    for (const k in this.sizes) {
+      const v = ex[k];
+      for (let i = 0; i < this.sizes[k]; i++) this.extra[k].push(v[i]);
+    }
+    return this.n++;
+  }
+  tri(a, b, c) {
+    this.idx.push(a, b, c);
+  }
+  build() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    for (const k in this.sizes) g.setAttribute(k, new THREE.Float32BufferAttribute(this.extra[k], this.sizes[k]));
+    g.setIndex(this.n > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
+    g.computeBoundingSphere();
+    g.computeBoundingBox();
+    return g;
+  }
+}
+
+/** Triangulate a polygon (with holes) into a flat y-up surface. */
+export function fillPolygon(gb, pts, holes, y, color, ex = {}) {
+  const contour = pts.map((p) => new THREE.Vector2(p[0], p[1]));
+  const hs = (holes || []).map((h) => h.map((p) => new THREE.Vector2(p[0], p[1])));
+  let tris;
+  try {
+    tris = THREE.ShapeUtils.triangulateShape(contour, hs);
+  } catch {
+    return;
+  }
+  const all = contour.concat(...hs);
+  const base = gb.n;
+  for (const v of all) gb.vert(v.x, y, v.y, 0, 1, 0, color, ex);
+  for (const t of tris) gb.tri(base + t[0], base + t[2], base + t[1]);
+}
+
+/** Flat ribbon along a polyline with mitred joins. */
+export function ribbon(gb, pts, width, y, color, ex = {}, offset = 0) {
+  const n = pts.length;
+  if (n < 2) return;
+  const hw = width / 2;
+  const base = gb.n;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    let d0x = p[0] - a[0], d0z = p[1] - a[1];
+    let d1x = b[0] - p[0], d1z = b[1] - p[1];
+    let l0 = Math.hypot(d0x, d0z), l1 = Math.hypot(d1x, d1z);
+    if (l0 < 1e-6) { d0x = d1x; d0z = d1z; l0 = l1; }
+    if (l1 < 1e-6) { d1x = d0x; d1z = d0z; l1 = l0; }
+    if (l0 < 1e-6) { d0x = 1; d0z = 0; l0 = 1; d1x = 1; d1z = 0; l1 = 1; }
+    d0x /= l0; d0z /= l0; d1x /= l1; d1z /= l1;
+    let nx = -(d0z + d1z), nz = d0x + d1x;
+    const nl = Math.hypot(nx, nz);
+    if (nl < 1e-6) { nx = -d0z; nz = d0x; } else { nx /= nl; nz /= nl; }
+    const cosHalf = Math.max(0.45, nx * -d0z + nz * d0x);
+    const m = 1 / cosHalf;
+    const cx = p[0] + nx * offset * m, cz = p[1] + nz * offset * m;
+    gb.vert(cx + nx * hw * m, y, cz + nz * hw * m, 0, 1, 0, color, ex);
+    gb.vert(cx - nx * hw * m, y, cz - nz * hw * m, 0, 1, 0, color, ex);
+    if (i > 0) {
+      const k = base + i * 2;
+      gb.tri(k - 2, k - 1, k);
+      gb.tri(k - 1, k + 1, k);
+    }
+  }
+}
+
+/** Arc-length parameterised polyline. */
+export class Path {
+  constructor(pts) {
+    this.pts = pts;
+    this.cum = [0];
+    for (let i = 1; i < pts.length; i++) {
+      this.cum.push(this.cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    this.length = this.cum[this.cum.length - 1];
+    this._i = 0;
+  }
+  /** Writes [x, z, dirX, dirZ] into out. */
+  at(s, out) {
+    const c = this.cum, p = this.pts;
+    s = clamp(s, 0, this.length);
+    let i = this._i;
+    if (i >= c.length - 1) i = c.length - 2;
+    while (i > 0 && c[i] > s) i--;
+    while (i < c.length - 2 && c[i + 1] < s) i++;
+    this._i = i;
+    const seg = c[i + 1] - c[i] || 1;
+    const t = (s - c[i]) / seg;
+    const dx = p[i + 1][0] - p[i][0], dz = p[i + 1][1] - p[i][1];
+    out[0] = p[i][0] + dx * t;
+    out[1] = p[i][1] + dz * t;
+    out[2] = dx / seg;
+    out[3] = dz / seg;
+    return out;
+  }
+  /** Arc length of the point on the path closest to (x,z). */
+  project(x, z) {
+    let best = Infinity, bs = 0;
+    const p = this.pts;
+    for (let i = 0; i < p.length - 1; i++) {
+      const dx = p[i + 1][0] - p[i][0], dz = p[i + 1][1] - p[i][1];
+      const l2 = dx * dx + dz * dz || 1;
+      const t = clamp(((x - p[i][0]) * dx + (z - p[i][1]) * dz) / l2, 0, 1);
+      const px = p[i][0] + dx * t, pz = p[i][1] + dz * t;
+      const d = (px - x) ** 2 + (pz - z) ** 2;
+      if (d < best) { best = d; bs = this.cum[i] + Math.sqrt(l2) * t; }
+    }
+    return { s: bs, dist: Math.sqrt(best) };
+  }
+}
+
+const NAMED = { red: '#a8483c', white: '#e8e6e0', grey: '#8f949b', gray: '#8f949b', lightgrey: '#c2c5c9', teal: '#3f8f8f', brown: '#7a5a48' };
+export function parseColour(s) {
+  if (!s) return null;
+  const v = NAMED[s.toLowerCase()] || s;
+  try {
+    return new THREE.Color(v);
+  } catch {
+    return null;
+  }
+}
+
+export function makeLabelTexture(text, sub, opts = {}) {
+  const pad = 18, fs = opts.size || 44, fs2 = 22;
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d');
+  const font = `700 ${fs}px "SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif`;
+  const font2 = `500 ${fs2}px "PingFang SC","Helvetica Neue",Arial,sans-serif`;
+  g.font = font;
+  const w1 = g.measureText(text).width;
+  g.font = font2;
+  const w2 = sub ? g.measureText(sub).width : 0;
+  c.width = Math.ceil(Math.max(w1, w2) + pad * 2);
+  c.height = Math.ceil(fs + (sub ? fs2 + 8 : 0) + pad * 1.3);
+  g.fillStyle = opts.bg || 'rgba(12,16,26,0.82)';
+  const r = 14;
+  g.beginPath();
+  g.roundRect(0, 0, c.width, c.height, r);
+  g.fill();
+  g.strokeStyle = opts.stroke || 'rgba(255,214,120,0.55)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.roundRect(1, 1, c.width - 2, c.height - 2, r);
+  g.stroke();
+  g.textAlign = 'center';
+  g.textBaseline = 'top';
+  g.fillStyle = opts.fg || '#ffe9b0';
+  g.font = font;
+  g.fillText(text, c.width / 2, pad * 0.55);
+  if (sub) {
+    g.fillStyle = 'rgba(235,240,255,0.78)';
+    g.font = font2;
+    g.fillText(sub, c.width / 2, pad * 0.55 + fs + 6);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return { tex: t, w: c.width, h: c.height };
+}

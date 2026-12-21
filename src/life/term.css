@@ -1,0 +1,53 @@
+/* Inherit glass, button states and primary actions from surfaces.css. */
+dialog.wlSheet {
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(438px,calc(100vw - 20px));
+ max-height:90dvh;border-radius:16px;padding:0 16px 14px;overscroll-behavior:contain;
+ font:400 13px/1.5 var(--ui);font-variant-numeric:tabular-nums;text-align:left;
+ scrollbar-color:#ffffff42 transparent;scrollbar-width:thin
+}
+.wlSheet::backdrop {background:#0309129c;backdrop-filter:blur(5px)}
+.wlSheet :is(header,article>div) {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wlSheet header {padding:11px 0;border-bottom:1px solid var(--seam)}
+.wlSheet h2 {font-size:18px;line-height:1.35;font-weight:500;margin:0;color:inherit}
+.wlSheet small,.wlSheet p {display:block;font-size:12px;line-height:1.55;color:var(--dim);margin:0}
+.wlSheet p {padding:11px 0}
+.wlSheet button {font:500 13px/1.35 var(--ui);border:1px solid transparent;border-radius:8px;min-height:38px;cursor:pointer;touch-action:manipulation;padding:7px 11px}
+.wlSheet button:focus-visible {outline:1px solid var(--warm);outline-offset:-2px}
+.wlSheet button:disabled {opacity:.5;cursor:default}
+.wlSheet button.gold {width:100%;min-height:43px}
+.wlSheet header button {flex-shrink:0}
+#termDesk[open] {display:flex;flex-direction:column;overflow:hidden}
+#termDesk .termList {min-height:0;overflow:auto;scrollbar-color:#ffffff42 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+#termDesk footer {padding-top:12px;border-top:1px solid var(--seam)}
+#termDesk article {padding:12px 0;border-top:1px solid var(--seam)}
+#termDesk b {font-size:14px;font-weight:500}
+#termDesk .progress {margin:3px 0 8px;font-size:12px}
+#termDesk .studyTrack {height:4px;flex:1;background:#ffffff1c;border-radius:2px;overflow:hidden}
+#termDesk .studyTrack i {display:block;height:100%;background:#bdcecc}
+#termDesk .low {color:#f3ae8f}
+#termDesk .good {color:#bdcecc}
+#termDesk .overlap {padding:14px 0 11px;border-bottom:1px solid var(--seam)}
+#termDesk .overlap strong,#termDesk .receipt {font-size:14px;color:var(--warm);font-weight:500}
+#termDesk .slots {display:grid;grid-template-columns:auto 1fr;gap:6px 13px;align-items:baseline;margin:11px 0 13px}
+#termDesk .slots time {font-size:12px;color:var(--dim)}
+#termDesk .overlap button {width:100%;text-align:left;margin-bottom:6px;min-height:42px}
+#termDesk .overlap small {margin-top:3px}
+#dormEdit {inset:0 16px 0 auto;width:min(354px,calc(100vw - 16px));padding-inline:12px}
+#dormEdit::backdrop {background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(#dormEdit[open]) #hud {visibility:hidden}
+#dormEdit header {margin-bottom:12px}
+#dormEdit .samples {display:grid;align-items:center;grid-template-columns:auto 1fr 1.35fr 1fr;gap:5px;margin-bottom:8px}
+#dormEdit .samples b {width:4.1em;color:var(--dim);font-weight:400}
+#dormEdit .samples button {padding:4px 1px}
+#dormEdit button.gold {margin-top:4px}
+#roombar button[hidden] {display:none!important}
+@media(max-width:760px){
+ #dormEdit {inset:auto 0 max(8px,env(safe-area-inset-bottom));max-height:54dvh;width:min(430px,calc(100vw - 16px))}
+ .wlSheet button {min-height:41px}
+}
+@media(max-width:360px){
+ dialog.wlSheet {padding-inline:11px}
+ .wlSheet button {font-size:12px;padding:6px}
+ #dormEdit .samples {gap:3px}
+ #termDesk .slots {gap:6px 9px}
+}

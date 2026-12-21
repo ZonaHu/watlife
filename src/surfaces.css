@@ -1,0 +1,76 @@
+/* One backdrop per floating group. Fallback stays opaque on unsupported devices. */
+html:root {
+ --slate:rgba(16,22,30,.97);
+ --rim:rgba(255,255,255,.16);
+ --seam:rgba(230,237,246,.13);
+ --mist:rgba(235,241,255,.065);
+ --warm:#ffda91;
+ --ink:#f7f8fa;
+ --dim:#c1c8d1;
+ --sheet:linear-gradient(154deg,#ffffff0d,transparent 53%),var(--slate);
+ --glass:var(--slate);
+ --lift:inset 0 1px 0 #ffffff0d,0 10px 36px #05081324,0 2px 8px #05081318;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+ html:root {--slate:rgba(13,19,28,.79)}
+}
+html body #hud :is(#game,#panel,#clock,#classbar,#roombar,#card,#interview),
+html body #gallery :is(.stops,nav),html body #classroom :is(nav,aside),
+html body :is(#wayfinding,#practice-dialog,#dresser .box,dialog.wlSheet) {
+ background:var(--sheet); color:var(--ink);border:1px solid var(--rim);box-shadow:var(--lift);
+ -webkit-backdrop-filter:blur(22px) saturate(126%);backdrop-filter:blur(22px) saturate(126%);
+}
+html body #hud #game,html body #hud #panel{scrollbar-color:#ffffff42 transparent;scrollbar-width:thin}
+html body.arriving #hud #game{border-radius:20px;background:linear-gradient(145deg,#ffffff0f,transparent 42%),var(--slate)}
+html body.arriving #join h3{border-color:var(--seam);color:var(--ink)}
+html body.arriving #join h3::after{color:var(--warm);font-weight:400;letter-spacing:.09em}
+html body.arriving #join :is(label,.dressline,p){color:var(--dim)}
+html body.arriving #game #join :is(select,input){
+ color-scheme:dark;color:#fff;border:1px solid var(--seam);background:rgba(2,6,13,.26);border-radius:9px;
+ padding-inline:11px;font-weight:400
+}
+html body.arriving #join :is(select,input):hover{border-color:#ffffff61}
+html body.arriving #join :focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+html body.arriving #join [data-dress]{background:var(--mist);color:#f8f8fa;border:1px solid var(--seam);border-radius:9px}
+html body.arriving #join [type=submit]{background:#ffda9119;color:#ffdfaa;border-color:#ffda9155;border-radius:9px}
+html body.arriving #join [type=submit]::after{color:inherit}
+html body.arriving #join [type=submit]:hover{background:#ffda9138}
+html body.arriving #join select option, html body #game select option{color:#fafafa;background:#161e2a}
+html body.arriving #arrival :is(#explore,#motion,[data-language],#building-tour){
+ background:#0c121bb3; border:1px solid var(--rim);border-radius:22px;box-shadow:inset 0 1px 0 #fff1;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+html body.arriving #arrival :is(#explore,#motion,[data-language],#building-tour):hover{background:#243143}
+html body #hud :is(#panel,#clock,#game:where(:not(:has(#join))),#classbar,#roombar) button:where(:not(#game-grip)),
+html body #dresser .chip,html body dialog.wlSheet button,html body #wayfinding nav button {
+ background:var(--mist);color:#edf2f6;border-color:transparent;box-shadow:none
+}
+html body #panel .coop-link,html body #game .promo{background:none;border-color:var(--seam);color:var(--ink)}
+html body #game .promo b{color:var(--ink);font-weight:500}
+html body #hud #game nav button,html body #hud #clock .rates button,html body #gallery .stops a,
+html body #gallery nav :is(a,button),html body #gallery nav button[data-bay],
+html body #hud #roombar button[data-route]{background:transparent;color:#d2d8df;border-color:transparent}
+html body #gallery .stops{border-radius:15px;overflow:hidden}
+html body #hud #game nav{border-bottom:1px solid var(--seam);gap:0;padding-top:4px}
+html body #hud #game nav button{border-radius:0;min-height:36px}
+html body #hud #clock .rates{gap:2px}
+html body #hud #game button.on:not(.sw),html body #hud #game nav button.on,html body #hud #clock .rates button.on,
+html body #gallery .stops a[aria-current],html body #gallery nav button[data-bay][aria-pressed=true],html body #classroom nav [aria-pressed=true],
+html body #hud :is(#panel,#classbar,#roombar) button.on,html body #wayfinding nav [aria-pressed=true],html body #dresser .chip.on,html body dialog.wlSheet button[aria-pressed=true]{
+ color:var(--warm);background:#ffda9110;box-shadow:inset 0 -2px 0 var(--warm);border-color:transparent
+}
+html body #hud #game nav button.on{background:transparent}
+html body #hud :is(#game,#roombar,#classbar,#panel) button.gold:where(:not(#game-grip,[type=submit])),
+html body #hud #game .practice-start,html body #practice-dialog form button,html body dialog.wlSheet button.gold{background:#ffd58012;color:#ffdfa7;border-color:#ffda913d}
+html body #hud #roombar button[data-route]{border-block-color:var(--seam);border-radius:0}
+html body #hud #roombar button[data-route] b{font-weight:500}
+html body #hud #game-body .bar{height:4px;background:#ffffff1c}
+html body #hud #game-body .bar i{background:#bdcecc}
+html body #hud #game-body .bar.red i{background:#f3ae8f}
+html body #hud :is(#game:where(:not(:has(#join))),#panel,#clock,#classbar,#roombar) button:where(:not(#game-grip)):enabled:hover,html body dialog.wlSheet button:enabled:hover,html body #gallery nav button:enabled:hover,html body #gallery .stops a:hover{background:#ffffff1e;color:white}
+@media(max-width:720px) and (min-height:521px) {
+ html body.arriving #hud #game{border-radius:16px}
+ html body.arriving #game #join :is(select,input){padding-inline:7px}
+}
+@media (max-height:520px){html body.arriving #hud #game{border-radius:13px}}
+@media (prefers-reduced-transparency:reduce){ html:root{--slate:#111a25} }

@@ -1,0 +1,99 @@
+#decade{--ink:#101b2c;--paper:#fff4d8;--lemon:#ffda88;--d:#afbed1;--hair:#b8cbe135;position:fixed;inset:0;margin:auto;padding:0;width:min(1030px,96vw);max-width:96vw;max-height:95dvh;border:1px solid var(--hair);border-radius:23px;background:var(--ink);color:var(--paper);font:15px/1.48 var(--ui);overscroll-behavior:contain;overflow:auto;scrollbar-width:thin;scrollbar-color:#6c7586 var(--ink)}
+#decade::backdrop{background:#030915da;backdrop-filter:blur(9px)}
+#decade *{box-sizing:border-box}
+#decade button,#decade a,#decade select{color:var(--paper);font:500 15px/1.3 var(--ui);cursor:pointer;text-decoration:none;background:#19283b;border-radius:12px;min-height:44px;border:1px solid var(--hair);padding:9px 13px;display:inline-flex;align-items:center;justify-content:center}
+#decade button[hidden]{display:none}
+#decade button:hover{background:#263951;border-color:#ffdd8c99}
+#decade :focus-visible{outline:2px solid var(--lemon);outline-offset:-2px}
+#decade .ft-close{position:absolute;right:10px;top:10px;min-width:44px;background:#081327d9;border-radius:50%;font-size:22px;min-height:44px;padding:0}
+#decade .ft-grid{display:grid;grid-template-columns:46% 54%;align-items:start}
+#decade .ft-left{position:sticky;top:0;align-self:start}
+#decade .ft-scene{position:relative;isolation:isolate}
+#decade canvas{width:100%;height:auto;display:block}
+#decade .ft-scene span{position:absolute;top:20px;left:6%;color:var(--paper);font-size:14px;letter-spacing:.035em;font-weight:600}
+#decade h2{font:400 clamp(30px,3.15vw,46px)/1.13 Georgia,"Songti SC",serif;letter-spacing:-.028em;color:var(--paper);margin:15px 0 8px}
+#decade .ft-scene h2{position:absolute;bottom:0;left:0;right:0;padding:55px 6% 12px;margin:0;background:linear-gradient(transparent,#101b2cf7 87%);display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#decade h2 i{font:italic 24px Georgia;color:var(--lemon)}
+#decade .ft-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 6%;gap:17px 6px}
+#decade small{display:block;font-size:13px;line-height:1.4;color:var(--d)}
+#decade .ft-facts b{font:500 clamp(15px,1.75vw,23px) Georgia,serif;font-variant-numeric:lining-nums}
+#decade .ft-person{margin:14px 6% 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:15px;border-top:1px solid var(--hair);font-size:14px;color:#a0ddd6}
+#decade .ft-person b{font-weight:500}
+#decade .ft-caption{margin:6px 6%;font-size:12px}
+#decade .ft-left{padding-bottom:14px}
+#decade .ft-content{min-width:0;padding:26px 30px 22px;border-left:1px solid var(--hair);background:#122035;align-self:stretch}
+#decade .ft-step{display:flex;justify-content:space-between;align-items:center;margin-right:35px;gap:8px;font-size:13px;color:var(--lemon);letter-spacing:.07em;min-height:32px}
+#decade .ft-link{border:none;background:none;color:var(--lemon);padding:5px 3px;font-size:14px;min-height:39px}
+#decade .ft-meter{display:flex;gap:4px;margin:11px 0 21px}
+#decade .ft-meter i{flex:1;background:#ffffff26;height:3px}
+#decade .ft-meter i:nth-child(3){margin-right:8px}
+#decade .ft-meter .now{background:#ffb458}
+#decade .ft-meter .filled{background:#ffd684}
+#decade p{margin:10px 0;color:#e4e8ef;font-size:16px;line-height:1.55}
+#decade .ft-list{display:grid;gap:8px;margin:17px 0 6px}
+#decade .ft-choice{display:flex;gap:16px;text-align:left;justify-content:flex-start;width:100%;padding:13px 17px}
+#decade .ft-choice em{font:italic 19px Georgia;color:var(--lemon)}
+#decade .ft-choice b{font-weight:580;font-size:16px}
+#decade .ft-choice small{margin-top:4px}
+#decade .ft-choice i{font:18px Georgia;margin-left:auto}
+#decade .ft-hint{font-size:12px;margin:12px 0 0}
+#decade .ft-actions,#decade .ft-fork{display:flex;gap:10px;margin:18px 0}
+#decade .ft-actions>*{flex:1}
+#decade .ft-gold{background:#ffda88;color:#101b2c;font-weight:620}
+#decade .ft-gold:hover{background:#ffe4ab}
+#decade [role=status]{color:#98e4cf;font-size:14px}
+#decade .ft-fork{align-items:end}
+#decade .ft-fork label{color:var(--d);font-size:13px;min-width:0;flex:1}
+#decade select{display:block;width:100%;font-size:16px;margin-top:4px;text-overflow:ellipsis}
+#decade .ft-wide{width:100%;margin-bottom:12px}
+#decade details{border-top:1px solid var(--hair)}
+#decade summary{cursor:pointer;padding:13px 0;color:var(--lemon)}
+#decade article{border-left:1px solid var(--hair);padding:4px 0 12px 12px}
+#decade article p{font-size:14px}
+#decade .ft-shelf>div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;font-size:13px}
+#decade .ft-shelf span{flex:1}
+#decade .ft-diff{display:grid;grid-template-columns:minmax(0,1fr) 24% minmax(0,1fr);align-items:center;gap:4px;border-top:1px solid var(--hair);padding:8px 0;font-size:14px}
+#decade .ft-diff small{text-align:center}
+#decade .ft-diff b{color:var(--lemon);font-weight:520;overflow-wrap:anywhere}
+#decade .ft-diff b:last-child{text-align:right;color:#a6e3de}
+#decade .ft-print img{display:block;width:100%;aspect-ratio:3/4;-webkit-touch-callout:default;user-select:auto}
+#decade .ft-print .ft-wide{margin-top:22px}
+#decade .ft-show{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#decade input{width:19px;height:19px;accent-color:var(--lemon)}
+@media(max-width:730px){
+ #decade{width:min(96vw,510px);border-radius:16px}
+ #decade .ft-grid{display:block}
+ #decade .ft-left{position:static;padding-bottom:6px}
+ #decade .ft-content{padding:10px 15px 17px;border:none}
+ #decade canvas{height:clamp(130px,21vh,205px);object-fit:cover;object-position:center 60%}
+ #decade .ft-caption{display:none}
+ #decade .ft-scene span{top:13px;left:15px;text-shadow:0 2px 4px #030916}
+ #decade .ft-scene h2{padding:50px 15px 7px;font-size:29px}
+ #decade .ft-facts{margin:4px 15px 8px;gap:7px 5px}
+ #decade .ft-facts b{font-size:17px}
+ #decade .ft-facts small{font-size:11px}
+ #decade .ft-person{margin:3px 15px;padding-top:6px;font-size:12px}
+ #decade .ft-step{margin:0;font-size:12px}
+ #decade .ft-meter{margin:2px 0 10px}
+ #decade .ft-choice{padding:11px 12px;gap:11px}
+ #decade .ft-choice b{font-size:15px}
+ #decade h2{font-size:27px;margin:9px 0}
+ #decade p{font-size:15px;margin:7px 0}
+ #decade .ft-list{margin:11px 0 6px}
+ #decade .ft-actions>*{font-size:14px;padding:8px}
+ #decade .ft-print{padding-top:48px}
+ #decade .ft-print img{width:min(100%,39dvh);margin:auto}
+ #decade .ft-print .ft-step,#decade .ft-print h2{display:none}
+}
+@media(max-width:355px){
+ #decade .ft-choice small{font-size:12px}
+ #decade .ft-choice{gap:9px}
+ #decade .ft-actions>*{font-size:13px}
+ #decade .ft-facts b{font-size:15px}
+}
+@media(max-height:510px) and (min-width:731px){#decade .ft-left{position:static}}
+#decade .ft-live{font-size:13px;color:var(--lemon);margin:6px 0}
+#decade .ft-live:empty{display:none}
+#decade button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#decade button:active{background:#30435d}
+#decade .ft-gold:active{background:#f5cc75}
