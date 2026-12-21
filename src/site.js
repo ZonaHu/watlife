@@ -1,5 +1,7 @@
 // Keep this public origin stable when testing the production build on localhost.
 export const home = 'https://campus.sola-spin.com/';
+// The same address without the scheme, printed on saved posters so a shared copy leads back to the game.
+export const address = home.replace(/^https:\/\/|\/$/g, '');
 export const pages = {
   zh: {
     url: home, locale: 'zh_CN', language: 'zh-Hans',
