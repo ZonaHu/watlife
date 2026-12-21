@@ -8,4 +8,4 @@ An unofficial 3D University of Waterloo campus life game that runs in the browse
 
 **源码在 [`source` 分支](https://github.com/ZonaHu/watlife/tree/source)**，运行、测试和参与方式见那里的 README。这个分支只放 GitHub Pages 用的构建文件，PR 请提到 `source`。
 
-Not affiliated with or endorsed by the University of Waterloo. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+Not affiliated with or endorsed by the University of Waterloo. Code is under the [MIT license](LICENSE); images, videos and the logo are not. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
