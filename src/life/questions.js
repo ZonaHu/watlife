@@ -16,17 +16,43 @@ export const QUIZ = {
     Q(msg("1 个字节(byte)等于多少位(bit)?"), ['4', '8', '16', '32'], 1, '1 byte = 8 bits。'),
     Q(msg("队列(queue)的进出顺序是?"), [msg("先进先出"), msg("后进先出"), msg("按优先级"), msg("随机")], 0, msg("队列是先进先出(FIFO)。")),
   ],
-  MATH: [
-    Q(msg("x² 对 x 求导等于?"), ['x', '2x', 'x²/2', '2'], 1, msg("幂法则:(xⁿ)′ = n·xⁿ⁻¹。")),
-    Q(msg("∫ 2x dx 等于?"), ['x² + C', '2x² + C', 'x + C', '2 + C'], 0, msg("x² 的导数是 2x,所以原函数是 x² + C。")),
-    Q(msg("x → 0 时,sin x / x 的极限是?"), ['0', '1', '∞', msg("不存在")], 1, msg("这是一个基本极限,值为 1。")),
-    Q(msg("矩阵 [[1, 2], [3, 4]] 的行列式是?"), ['-2', '2', '10', '-10'], 0, 'ad − bc = 1×4 − 2×3 = −2。'),
+  PROOF: [
     Q(msg("12 和 18 的最大公约数是?"), ['2', '3', '6', '36'], 2, msg("12 = 2²·3,18 = 2·3²,公共部分是 2·3 = 6。")),
     Q(msg("\"若 P 则 Q\" 的逆否命题是?"), [msg("若 Q 则 P"), msg("若非 P 则非 Q"), msg("若非 Q 则非 P"), msg("P 且非 Q")], 2, msg("逆否命题与原命题等价:若非 Q 则非 P。")),
     Q(msg("17 除以 5 的余数(17 mod 5)是?"), ['1', '2', '3', '4'], 1, '17 = 3×5 + 2。'),
-    Q(msg("eˣ 对 x 求导等于?"), ['x·eˣ⁻¹', 'eˣ', 'ln x', '1/x'], 1, msg("eˣ 的导数还是它自己。")),
-    Q(msg("两个非零向量的点积为 0,说明它们?"), [msg("平行"), msg("垂直"), msg("长度相等"), msg("方向相反")], 1, msg("点积 = |a||b|cos θ,为 0 时 θ = 90°。")),
     Q(msg("数学归纳法的两步是?"), [msg("举例和反例"), msg("基础步骤和归纳步骤"), msg("假设和否定"), msg("猜想和验证")], 1, msg("先证 n 取初值成立,再证由 n = k 成立能推出 n = k+1 成立。")),
+    Q(msg("要推翻\"对所有整数 n 都成立\"的说法,至少需要?"), [msg("一个反例"), msg("一百个例子"), msg("一次归纳法证明"), msg("更大的 n")], 0, msg("只要有一个反例,\"对所有\"就不成立。")),
+    Q(msg("\"每个整数 x 都满足 P(x)\"的否定是?"), [msg("每个整数都不满足 P(x)"), msg("存在一个整数不满足 P(x)"), msg("存在一个整数满足 P(x)"), msg("P(x) 没有意义")], 1, msg("\"所有都\"的否定是\"至少有一个不\"。")),
+    Q(msg("a ≡ b (mod m) 的意思是?"), [msg("m 整除 a − b"), msg("a 整除 b"), msg("a 和 b 都是 m 的倍数"), msg("a + b = m")], 0, msg("也就是 a 和 b 除以 m 的余数相同。")),
+    Q(msg("用反证法时,第一步是?"), [msg("假设结论不成立"), msg("假设结论成立"), msg("先找一个例子"), msg("验证 n = 1")], 0, msg("先假设结论不成立,再推出矛盾。")),
+    Q(msg("复数 2 + 3i 的共轭是?"), ['2 − 3i', '−2 + 3i', '−2 − 3i', '3 + 2i'], 0, msg("共轭只改变虚部的符号。")),
+    Q(msg("x − 2 是多项式 p(x) 的因式,那么 p(2) 等于?"), ['0', '1', '2', '−2'], 0, msg("p(x) = (x − 2)·q(x),代入 x = 2 得 0。")),
+  ],
+  LINEAR: [
+    Q(msg("矩阵 [[1, 2], [3, 4]] 的行列式是?"), ['-2', '2', '10', '-10'], 0, 'ad − bc = 1×4 − 2×3 = −2。'),
+    Q(msg("两个非零向量的点积为 0,说明它们?"), [msg("平行"), msg("垂直"), msg("长度相等"), msg("方向相反")], 1, msg("点积 = |a||b|cos θ,为 0 时 θ = 90°。")),
+    Q(msg("A 是 2×3 矩阵,B 是 3×4 矩阵,AB 的大小是?"), ['2×4', '3×3', '4×2', '2×3'], 0, msg("中间的 3 要对上,结果取外侧的 2 和 4。")),
+    Q(msg("方阵可逆的条件是行列式?"), [msg("等于 0"), msg("不等于 0"), msg("等于 1"), msg("大于 1")], 1, msg("行列式不为 0,方阵就可逆,反过来也成立。")),
+    Q(msg("Av = λv 且 v ≠ 0,这里的 λ 叫?"), [msg("特征值"), msg("特征向量"), msg("行列式"), msg("秩")], 0, msg("λ 是特征值,v 是对应的特征向量。")),
+    Q(msg("3×3 单位矩阵的秩是?"), ['0', '1', '3', '9'], 2, msg("三行线性无关,所以秩是 3。")),
+    Q(msg("R³ 的一组基有几个向量?"), ['1', '2', '3', '6'], 2, msg("维数就是一组基里向量的个数,R³ 是 3 维。")),
+  ],
+  CALC: [
+    Q(msg("x² 对 x 求导等于?"), ['x', '2x', 'x²/2', '2'], 1, msg("幂法则:(xⁿ)′ = n·xⁿ⁻¹。")),
+    Q(msg("∫ 2x dx 等于?"), ['x² + C', '2x² + C', 'x + C', '2 + C'], 0, msg("x² 的导数是 2x,所以原函数是 x² + C。")),
+    Q(msg("x → 0 时,sin x / x 的极限是?"), ['0', '1', '∞', msg("不存在")], 1, msg("这是一个基本极限,值为 1。")),
+    Q(msg("eˣ 对 x 求导等于?"), ['x·eˣ⁻¹', 'eˣ', 'ln x', '1/x'], 1, msg("eˣ 的导数还是它自己。")),
+    Q(msg("函数在某点可导,那么它在这一点一定?"), [msg("连续"), msg("等于 0"), msg("取最大值"), msg("没有极限")], 0, msg("可导一定连续,连续不一定可导。")),
+    Q(msg("(f·g)′ 等于?"), ['f′·g′', 'f′g + fg′', 'f′g − fg′', 'f′ + g′'], 1, msg("这是乘积法则。")),
+    Q(msg("微积分基本定理把哪两种运算联系起来?"), [msg("求导和积分"), msg("加法和乘法"), msg("极限和取整"), msg("乘方和开方")], 0, msg("它说明求导和积分互为逆运算。")),
+    Q(msg("微分方程 y′ = y 的通解是?"), ['y = Ceˣ', 'y = x² + C', 'y = sin x + C', 'y = Cx'], 0, msg("Ceˣ 的导数还是 Ceˣ。")),
+  ],
+  COMBO: [
+    Q(msg("从 5 个人里选 2 个,不分顺序,有几种选法?"), ['7', '10', '20', '25'], 1, msg("5×4 ÷ 2 = 10。")),
+    Q(msg("有 n 个顶点的树有几条边?"), ['n − 1', 'n', 'n + 1', '2n'], 0, msg("树连通且没有圈,边数总比顶点数少 1。")),
+    Q(msg("图中所有顶点的度数加起来等于?"), [msg("边数"), msg("边数的 2 倍"), msg("顶点数"), msg("顶点数的平方")], 1, msg("每条边给两个端点各加 1。")),
+    Q(msg("长度为 4 的二进制串有多少个?"), ['4', '8', '16', '24'], 2, msg("每一位有 2 种选择,2⁴ = 16。")),
+    Q(msg("顶点能用两种颜色着色、相邻顶点不同色,这种图叫?"), [msg("二部图"), msg("完全图"), msg("树"), msg("平面图")], 0, msg("能用两种颜色着色,就是二部图。")),
   ],
   STAT: [
     Q(msg("一枚公平硬币连抛两次,两次都是正面的概率是?"), ['1/2', '1/3', '1/4', '1/8'], 2, msg("两次独立,1/2 × 1/2 = 1/4。")),
@@ -120,13 +146,26 @@ export const QUIZ = {
 };
 
 const SUBJECT = {
-  CS: 'CS', SE: 'CS', MATH: 'MATH', STAT: 'STAT', PHYS: 'PHYS', ECE: 'ECE', ME: 'ME', CHEM: 'CHEM', BIOL: 'BIOL',
+  CS: 'CS', SE: 'CS', STAT: 'STAT', PHYS: 'PHYS', ECE: 'ECE', ME: 'ME', CHEM: 'CHEM', BIOL: 'BIOL',
   PSYCH: 'PSYCH', AFM: 'BUS', ECON: 'BUS',
 };
-/** The question bank for a course code such as "MATH 137"; electives get the general one. */
+// The subject code alone is not enough: MATH 135 is about proofs, not calculus, and ECE 105 is mechanics.
+const COURSE = {
+  'MATH 135': 'PROOF', 'ECE 108': 'PROOF',
+  'MATH 115': 'LINEAR', 'MATH 136': 'LINEAR', 'MATH 235': 'LINEAR',
+  'MATH 116': 'CALC', 'MATH 117': 'CALC', 'MATH 118': 'CALC', 'MATH 119': 'CALC', 'MATH 137': 'CALC',
+  'MATH 138': 'CALC', 'MATH 213': 'CALC', 'MATH 237': 'CALC', 'ECE 204': 'CALC', 'ECE 205': 'CALC',
+  'ME 201': 'CALC', 'ME 203': 'CALC', 'ME 303': 'CALC',
+  'MATH 239': 'COMBO',
+  'ECE 203': 'STAT', 'ME 202': 'STAT',
+  'ECE 105': 'PHYS', 'ECE 150': 'CS', 'ECE 250': 'CS',
+};
+// A MATH elective has no fixed topic, so it draws on all of the math questions.
+const MATH = [...QUIZ.PROOF, ...QUIZ.LINEAR, ...QUIZ.CALC, ...QUIZ.COMBO];
 export function quizBank(code) {
-  const key = SUBJECT[String(code).split(' ')[0]];
-  return QUIZ[key] || QUIZ.GEN;
+  const course = String(code), subject = course.split(' ')[0];
+  if (COURSE[course]) return QUIZ[COURSE[course]];
+  return subject === 'MATH' ? MATH : QUIZ[SUBJECT[subject]] || QUIZ.GEN;
 }
 
 // Interview questions. Each option carries how well it lands (0 to 1) instead of right / wrong.
