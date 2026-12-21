@@ -1,0 +1,32 @@
+name: Bug report / 报告问题
+description: Something is broken or looks wrong / 有东西坏了或看着不对
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 发生了什么？
+      description: Add a screenshot or recording if you can. Please leave out personal information. / 有截图或录屏更好，请不要包含个人信息。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we repeat it? / 怎么重现？
+      placeholder: |
+        1. Open the page / 打开页面
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser / 设备和浏览器
+      placeholder: iPhone 15, Safari / 小米 14，微信内置浏览器
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: Program and in-game date, if it matters / 专业和游戏内日期（如有关）
+      placeholder: CS co-op, 2027-02-10

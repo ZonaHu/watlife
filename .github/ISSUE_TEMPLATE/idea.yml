@@ -1,0 +1,20 @@
+name: Idea / 建议
+description: Suggest a feature, a story or a change / 建议新功能、剧情或改动
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see? / 你想看到什么？
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it make the game better? / 为什么会让游戏更好？
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you like to build it? / 想自己做吗？
+      options:
+        - label: Yes, I can work on this / 我可以来做
