@@ -2,7 +2,7 @@
 
 An unofficial 3D University of Waterloo campus life game that runs in the browser, in Chinese and English.
 
-**Play:** [campus.sola-spin.com](https://campus.sola-spin.com/) or [zonahu.github.io/watlife](https://zonahu.github.io/watlife/)
+**Play:** [zonahu.github.io/watlife](https://zonahu.github.io/watlife/)
 
 **The source code is on the [`source` branch](https://github.com/ZonaHu/watlife/tree/source).** Its README covers running, testing and contributing. This branch only holds the built files that GitHub Pages serves, so please send pull requests to `source`.
 
