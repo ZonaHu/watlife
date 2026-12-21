@@ -2,7 +2,7 @@
 
 An unofficial 3D University of Waterloo campus life game that runs in the browser. Pick a program, go to class in MC, study in DC, apply for co-op and graduate. The interface is in Chinese and English.
 
-**Play:** [campus.sola-spin.com](https://campus.sola-spin.com/) or [zonahu.github.io/watlife](https://zonahu.github.io/watlife/)
+**Play:** [zonahu.github.io/watlife](https://zonahu.github.io/watlife/)
 
 [中文说明](#中文说明)
 
@@ -52,7 +52,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/ZonaHu/watlife/
 
 1. Every pull request runs the tests and both builds. A first-time contributor's run waits for the maintainer to approve it.
 2. The maintainer reviews and merges. Changes to dependencies, build files, workflows and outside addresses get a closer look, so please explain them.
-3. Merging does not publish anything. The maintainer runs the **Publish to GitHub Pages** workflow to update zonahu.github.io/watlife, and releases campus.sola-spin.com separately.
+3. Merging does not publish anything. The maintainer runs the **Publish to GitHub Pages** workflow to update zonahu.github.io/watlife.
 
 ## What is real and what is made up
 
@@ -74,7 +74,7 @@ A fresh download contains newer map edits, so the result will differ from the fi
 
 ## Privacy
 
-The game keeps its saves in the browser. Anonymous counts are only sent from the two public sites, and players can turn them off there. A local copy or a fork sends nothing.
+The game keeps its saves in the browser. Anonymous counts are only sent from the public sites, and players can turn them off there. A local copy or a fork sends nothing.
 
 ## License
 
@@ -97,4 +97,4 @@ WatLife 是一款在浏览器里玩的非官方滑铁卢大学校园模拟游戏
 - 新文字请同时写中文和英文。
 - 学生、老师和雇主都保持虚构。不要加入官方标志，也不要加入没有授权的图片、音乐或模型。
 
-每个 PR 会自动跑测试和构建，由维护者审核后合并。合并后不会自动上线，维护者手动发布到 zonahu.github.io/watlife，campus.sola-spin.com 另行更新。改动依赖、构建配置或外部网址时，请在 PR 里说明原因。代码采用 [MIT 许可证](LICENSE)，提交 PR 即表示同意以同一许可证分享你的改动。`public/` 里的图片、视频和 WatLife 标志不在 MIT 范围内，想用到别处请先开 issue 问一声。地图数据 © OpenStreetMap 贡献者，按 ODbL 授权。
+每个 PR 会自动跑测试和构建，由维护者审核后合并。合并后不会自动上线，维护者手动发布到 zonahu.github.io/watlife。改动依赖、构建配置或外部网址时，请在 PR 里说明原因。代码采用 [MIT 许可证](LICENSE)，提交 PR 即表示同意以同一许可证分享你的改动。`public/` 里的图片、视频和 WatLife 标志不在 MIT 范围内，想用到别处请先开 issue 问一声。地图数据 © OpenStreetMap 贡献者，按 ODbL 授权。
