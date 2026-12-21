@@ -218,7 +218,8 @@ export function mountPassport({day, drawPhoto,game,weather}) {
  }
  const trips=document.createElement('button');
  trips.id='trips-btn';trips.textContent=t('校园奇遇 · 大鹅追人 ↗','Side trips · Goose chase ↗');
- launch.after(trips);trips.onclick=()=>open('trips');
+ launch.after(trips);
+ const ride=document.createElement('a');ride.id='ride-link';ride.href=t('/?ride','/en.html?ride');ride.textContent=t('骑车逛校园 ↗','Campus ride ↗');trips.after(ride);trips.onclick=()=>open('trips');
  function open(id){
    if(d.open||document.querySelector('dialog[open]'))return;
    document.body.classList.remove('menu');

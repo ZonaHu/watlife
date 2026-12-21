@@ -18,8 +18,9 @@ html #arrival .wl-welcome h2{font:400 clamp(42px,6.45vw,106px)/1.1 Georgia,'Song
 #arrival .wl-choices button:first-child .wl-number{color:inherit}
 #arrival .wl-choices i{font:23px Georgia;margin-left:auto}
 #arrival .wl-more{display:flex;align-items:center;margin-top:9px;gap:22px}
-#arrival .wl-more button{font-size:14px;padding:0 2px;color:#fff6dc;border:none;background:none;text-shadow:0 1px 5px #020815}
-#arrival .wl-more button:hover{text-decoration:underline}
+#arrival .wl-more :is(button,a){font-size:14px;padding:0 2px;color:#fff6dc;border:none;background:none;text-shadow:0 1px 5px #020815}
+#arrival .wl-more a{display:inline-flex;font-weight:500;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap}
+#arrival .wl-more :is(button,a):hover{text-decoration:underline}
 #arrival .wl-start button:focus-visible{outline:3px solid #60cdeb;outline-offset:-4px}
 @media(max-width:900px) and (min-height:521px){
  #arrival .wl-start{bottom:calc(32px + env(safe-area-inset-bottom));max-width:540px}
@@ -29,14 +30,14 @@ html #arrival .wl-welcome h2{font:400 clamp(42px,6.45vw,106px)/1.1 Georgia,'Song
  #arrival .wl-choices b{font-size:18px}
  #arrival .wl-choices small{margin-top:3px;font-size:13px}
  #arrival .wl-more{gap:6px;justify-content:space-between;margin:4px 3px 0}
- #arrival .wl-more button{font-size:13px}
+ #arrival .wl-more :is(button,a){font-size:13px}
  html #arrival .wl-welcome h2{font-size:clamp(33px,11.2vw,58px);margin:10px 0 19px}
  body.arriving.wl-home #hud{background:linear-gradient(0deg,#061020fa,transparent 80%),linear-gradient(#040a17cb,transparent 26%)}
 }
 @media(max-width:370px){
  #arrival .wl-choices button{gap:11px;padding:10px 12px}
  #arrival .wl-choices b{font-size:16px}
- #arrival .wl-choices small,#arrival .wl-more button{font-size:11px}
+ #arrival .wl-choices small,#arrival .wl-more :is(button,a){font-size:11px}
  #arrival .wl-choices i{font-size:16px}
  #arrival .arrival-links{gap:4px}
  #arrival .arrival-links :is(#wl-back,#try-paths,#building-tour){font-size:12px;padding:0 8px}
@@ -50,7 +51,7 @@ html #arrival .wl-welcome h2{font:400 clamp(42px,6.45vw,106px)/1.1 Georgia,'Song
  html #arrival .wl-welcome h2{font-size:32px;margin:0 0 12px}
 }
 #arrival .wl-choices button{border-radius:0}
-@media(max-height:420px){#arrival .wl-more button{min-height:38px}}
+@media(max-height:420px){#arrival .wl-more :is(button,a){min-height:38px}}
 #arrival .wl-start .wl-future{position:absolute;right:0;bottom:0;padding:0 16px;border-radius:35px;background:#102337c9;color:#ffda88;border:1px solid #ffda8866;font-size:15px}
 #arrival .wl-start .wl-future i{margin-left:9px;font:18px Georgia}
 #arrival .wl-start .wl-future:hover{background:#1f344d}

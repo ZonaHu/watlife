@@ -249,6 +249,7 @@ export function buildWorld(data, scene) {
       }
     });
     crowns.userData.horizon='crowns';
+    trunks.name='trunks';crowns.name='crowns';cones.name='cones';
     snowSurfaces.push(crowns, cones);
     for (const im of [trunks, crowns, cones]) {
       im.castShadow = true;
@@ -319,6 +320,7 @@ export function buildWorld(data, scene) {
       pools.setColorAt(i,new THREE.Color(tint,tint*(i%5===0?.86:.64),tint*(i%5===0?1.04:.49)));
     });
     pools.frustumCulled = false;
+    pools.name='lamp-pools';
     group.add(poles, bulbs, pools);
     night.halo=lanterns(spots,group);
     night.lampGlow = poolM;

@@ -1,0 +1,17 @@
+#street { position: fixed; inset: 0; z-index: 130; background: #0b1220; }
+#street[data-on='0'] { visibility: hidden; opacity: 0; pointer-events: none; }
+#street iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#street .cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; color: #e9edf5; background: #0b1220; }
+#street .cover[hidden] { display: none; }
+#street .cover b { font-size: 26px; }
+#street .cover p { margin: 0; max-width: 30em; font-size: 14px; line-height: 1.7; color: #b9c4d8; }
+#street .cover button { min-height: 44px; padding: 0 18px; border: 1px solid #3a4760; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
+/* how to watch the next walk between buildings */
+#follow-as { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(14, 18, 27, .86); backdrop-filter: blur(14px); pointer-events: auto; font-size: 13px; white-space: nowrap; }
+#follow-as[hidden], #follow-as [hidden] { display: none; }
+#follow-as span { color: var(--dim); max-width: 24em; overflow: hidden; text-overflow: ellipsis; }
+#follow-as button { min-height: 36px; padding: 0 12px; border-radius: 9px; }
+#follow-as button[aria-pressed=true] { background: var(--gold); color: #161d28; font-weight: 600; }
+@media (max-width: 720px) { #follow-as { bottom: calc(84px + env(safe-area-inset-bottom)); left: 8px; right: 8px; transform: none; flex-wrap: wrap; justify-content: space-between; padding: 8px; } #follow-as span { flex: 1 0 100%; max-width: none; padding: 0 4px; } #follow-as button { flex: 1; min-height: 44px; } }
+#wayfinding .street { display: flex; gap: 8px; margin: 0 0 14px; }
+#wayfinding .street button { flex: 1; }

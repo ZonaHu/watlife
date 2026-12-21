@@ -32,6 +32,8 @@ Run `pnpm test`, `pnpm build` and `pnpm build:pages` before you call a change do
 | Light, sky, bloom | `src/env.js` |
 | Trains, traffic, background walkers, geese | `src/sim.js` |
 | Close-up models | `src/detail/` |
+| Campus ride at eye level (`/?ride`): sky, surfaces, glass, plants, rider, cars | `src/ride/` |
+| Following a student between buildings from the street, on foot or by car | `src/ride/trip.js`, `src/life/street.js` |
 | English text | `src/en.js` |
 
 `core.js` and `game.js` are long. Search for the function you need, and keep the change small. Do not reformat or reorganise code you are not changing.

@@ -11,15 +11,15 @@ const FACES = [
   [[0, 0, 1], [[1, -1, 1], [1, 1, 1], [-1, 1, 1], [-1, -1, 1]]],
   [[0, 0, -1], [[-1, -1, -1], [-1, 1, -1], [1, 1, -1], [1, -1, -1]]],
 ];
-const ZERO3 = [0, 0, 0];
+const ZERO3 = [0, 0, 0], NO_PANE = [0, 0, 0];
 
 /** Fast accumulator for boxes turned about the vertical, and for loose quads. */
 class Mass {
   constructor() {
-    this.gb = new GeoBuilder({ glow: 3 });
+    this.gb = new GeoBuilder({ glow: 3, pane: 3 });
   }
   obox(cx, cy, cz, hx, hy, hz, yaw, col, glow = ZERO3) {
-    const c = Math.cos(yaw), s = Math.sin(yaw), gb = this.gb, ex = { glow };
+    const c = Math.cos(yaw), s = Math.sin(yaw), gb = this.gb, ex = { glow, pane: NO_PANE };
     for (const [n, cs] of FACES) {
       const nx = n[0] * c + n[2] * s, nz = -n[0] * s + n[2] * c;
       const base = gb.n;
@@ -32,8 +32,9 @@ class Mass {
     }
   }
   /** Quad visible from both sides; corners in order around the face. */
-  quad(a, b, c, d, n, col, glow = ZERO3) {
-    const gb = this.gb, ex = { glow }, base = gb.n;
+  /** pane: floor height, storey height and a number for the room behind the glass (0 = no room). */
+  quad(a, b, c, d, n, col, glow = ZERO3, pane = NO_PANE) {
+    const gb = this.gb, ex = { glow, pane }, base = gb.n;
     for (const p of [a, b, c, d]) gb.vert(p[0], p[1], p[2], n[0], n[1], n[2], col, ex);
     gb.tri(base, base + 1, base + 2); gb.tri(base, base + 2, base + 3);
     gb.tri(base, base + 2, base + 1); gb.tri(base, base + 3, base + 2);
@@ -165,7 +166,7 @@ export function buildFacades(data, ids, clip) {
             if ((bi+l)%3===0)panel(u+span*.14,y0+.64,span*.24,.66,cMull);
             if ((bi+l)%4===1)panel(u-span*.29,y0+.47,span*.15,.33,cBand);
           }
-          G.quad([ox + ux * a0, y0, oz + uz * a0], [ox + ux * a1, y0, oz + uz * a1], [ox + ux * a1, y1, oz + uz * a1], [ox + ux * a0, y1, oz + uz * a0], [nx, 0, nz], cGlass, on ? [tone[0] * k2 * 1.54, tone[1] * k2 * .91, tone[2] * k2 * .56] : ZERO3);
+          G.quad([ox + ux * a0, y0, oz + uz * a0], [ox + ux * a1, y0, oz + uz * a1], [ox + ux * a1, y1, oz + uz * a1], [ox + ux * a0, y1, oz + uz * a0], [nx, 0, nz], cGlass, on ? [tone[0] * k2 * 1.54, tone[1] * k2 * .91, tone[2] * k2 * .56] : ZERO3, [yb, fh, 1 + i * 7 + k * 3 + l]);
           // a transom halfway up tall glazing
           if (y1 - y0 > 2.6) W.obox(mx + ux * (t + bw / 2) - nx * 0.1, (y0 + y1) / 2, mz + uz * (t + bw / 2) - nz * 0.1, 0.16, 0.04, bw / 2, yaw, cMull);
         }
@@ -264,7 +265,7 @@ export function buildFacades(data, ids, clip) {
       }
       if (!dcInfo || b.a > dcInfo.area) dcInfo = { area: b.a, ring, axis: [axx, axz], centre: [cx0, cz0], u0, u1, v0, v1, top, yAt, world };
     } else {
-      fillPolygon(WT.gb, ring, b.holes.map(unflat), top, cRoof, { glow: ZERO3 });
+      fillPolygon(WT.gb, ring, b.holes.map(unflat), top, cRoof, { glow: ZERO3, pane: NO_PANE });
       // Small runs of pitched rooflights aligned with the long axis. Keep
       // them on solid roof, split runs at a courtyard or a stepped edge.
       const dormers=[];
