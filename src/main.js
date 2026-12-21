@@ -649,8 +649,11 @@ async function boot() {
     let futurePending=params.has('decade')&&!trip&&!params.has('parallel')&&!params.has('friends')
     let posterPending = !futurePending&& params.has('yearbook')&&!trip&&!params.has('parallel')&&!params.has('friends');
     let openPass = passport && (trip || params.has('passport')) && !params.has('parallel');
-    let last = performance.now();
+    // Start from the first frame's own timestamp. It can be older than performance.now(), because building
+    // the campus blocks, and a negative step makes the fades and the slow-device check run away.
+    let last = null;
     const loop = (now) => {
+      last ??= now;
       const dt = Math.min(0.1, (now - last) / 1000), last0 = last;
       last = now;
       if (passport?.active || game?.inParallel) {
