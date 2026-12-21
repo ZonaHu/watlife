@@ -1,5 +1,6 @@
 // Original vector panoramas shared by the interactive view and exported poster.
 import {cities,ending,money,t,titles} from './model.js'
+import {address} from '../site.js'
 const palettes={
  sf:['#182444','#905983','#ffb479','#512f58','#24233d','#10182d'],
  palo:['#192849','#846388','#ffc18d','#76405f','#302843','#152238'],
@@ -129,7 +130,7 @@ export function poster(s,reveal){
   divider(y);text(lines[i][0],70,y+74,25,dim,'sans-serif','left',380);text(lines[i][1],1010,y+78,46,cream,'sans-serif','right',545)
  }
  divider(1332)
- text(t('非官方模拟人生','UNOFFICIAL SIMULATION'),68,1393,24,dim)
+ text(t('非官方模拟游戏','UNOFFICIAL GAME')+'   ·   '+address,68,1393,24,dim,'sans-serif','left',620)
  text(reveal?t('模拟金额  /  加元','SIMULATED   /   CAD'):'WATERLOO   /   ON',1012,1393,24,gold,'sans-serif','right')
  return a
 }

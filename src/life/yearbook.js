@@ -1,5 +1,6 @@
 import {pulse} from '../pulse.js'
 import {EN} from '../locale.js'
+import {address} from '../site.js'
 import {termLabel} from './contacts.js'
 import {memories} from './memories.js'
 import './yearbook.css'
@@ -48,7 +49,8 @@ async function postcard(m,index,memory){
  type(memory,1014,1309,44,clean,ivory,'right','500',723)
  rule(1354)
  type(['MC   /   THE PINK TIE','PAC   /   AFTER FINALS','WATERLOO   /   AFTER DARK'][index],66,1402,22,clean,cool,'left')
- type(t('模拟人生   ·   非官方','UNOFFICIAL SIMULATION'),1014,1402,22,clean,cool,'right')
+ type(address,1014,1402,22,clean,gold,'right')
+ type(t('非官方校园模拟游戏','UNOFFICIAL GAME')+'   ·',996-ctx.measureText(address).width,1402,22,clean,cool,'right')
  return new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('encode')),'image/jpeg',.95))
 }
 export function yearbook(life,log){
