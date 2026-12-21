@@ -18,7 +18,7 @@ const el = (subj, lvl, tag) => ({
 const free = (tag) => ({ code: msg("选修 {1}", tag), title: msg("自由选修"), hours: 3, elective: true, free: true });
 
 // Shared first/second-year courses.
-const MATH135 = c('MATH 135', msg("代数"));
+const MATH135 = c('MATH 135', msg("代数与证明"));
 const MATH136 = c('MATH 136', msg("线性代数 1"));
 const MATH137 = c('MATH 137', msg("微积分 1"), TUT);
 const MATH138 = c('MATH 138', msg("微积分 2"), TUT);

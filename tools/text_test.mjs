@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import en from '../src/en.js';
-import { QUIZ, BEHAVIOURAL, TECHNICAL } from '../src/life/questions.js';
+import { QUIZ, quizBank } from '../src/life/questions.js';
+import { PROGRAMS } from '../src/life/programs.js';
 
 const src = new URL('../src/', import.meta.url);
 const slots = (s) => [...new Set(s.match(/\{\d+\}/g) || [])].sort().join();
@@ -33,4 +34,9 @@ const check = (item, name) => {
   assert.ok(item.why, `${name}: no explanation: ${item.q}`);
 };
 for (const [subject, bank] of Object.entries(QUIZ)) for (const item of bank) check(item, subject);
+// A named MATH course must not fall back to the mixed bank, or MATH 135 would ask about derivatives again.
+const mixed = quizBank('MATH 3xx A');
+for (const { terms } of Object.values(PROGRAMS)) for (const { code } of Object.values(terms).flat())
+  if (/^MATH \d{3}$/.test(code)) assert.notEqual(quizBank(code), mixed, `${code} needs a topic in COURSE in src/life/questions.js`);
+assert.equal(quizBank('MATH 135'), QUIZ.PROOF);
 console.log(`text: ${calls} msg() calls have English, ${seen.size} class questions checked`);
