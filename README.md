@@ -17,6 +17,7 @@ pnpm install
 pnpm dev        # http://localhost:5183
 pnpm test       # rules, saves and replays
 pnpm build      # writes dist/
+pnpm build:pages  # writes dist-pages/, the GitHub Pages edition under /watlife/
 ```
 
 Useful addresses: `/?explore` skips the opening, `/?nogame` shows the campus without the game, `/?places=dc` opens one building.
@@ -47,7 +48,11 @@ Bug reports and ideas are welcome in [Issues](https://github.com/ZonaHu/watlife/
 - Keep students, instructors and employers fictional. Do not add official logos, or images, music or models that you do not have the right to share.
 - Say when something is a guess. Room layouts that are not mapped are labelled as illustrative in the game.
 
-Merged changes do not go live automatically. The maintainer builds and releases both sites.
+### Review and release
+
+1. Every pull request runs the tests and both builds. A first-time contributor's run waits for the maintainer to approve it.
+2. The maintainer reviews and merges. Changes to dependencies, build files, workflows and outside addresses get a closer look, so please explain them.
+3. Merging does not publish anything. The maintainer runs the **Publish to GitHub Pages** workflow to update zonahu.github.io/watlife, and releases campus.sola-spin.com separately.
 
 ## What is real and what is made up
 
@@ -73,7 +78,9 @@ The game keeps its saves in the browser. Anonymous counts are only sent from the
 
 ## License
 
-No license has been chosen for the code and artwork yet. Until one is added, please ask in an issue before reusing them elsewhere.
+- **Code:** [MIT](LICENSE). By opening a pull request you agree to share your contribution under the same license.
+- **Map data** (`public/campus.json`, `public/indoor.json`): ODbL, see [Map data](#map-data).
+- **Images, videos and the WatLife logo in `public/`:** not covered by the MIT license. Please ask in an issue before reusing them elsewhere.
 
 ## 中文说明
 
@@ -90,4 +97,4 @@ WatLife 是一款在浏览器里玩的非官方滑铁卢大学校园模拟游戏
 - 新文字请同时写中文和英文。
 - 学生、老师和雇主都保持虚构。不要加入官方标志，也不要加入没有授权的图片、音乐或模型。
 
-合并后不会自动上线，由维护者构建并发布。代码和美术还没有选定许可证，在此之前想用到别处请先开 issue 问一声。地图数据 © OpenStreetMap 贡献者，按 ODbL 授权。
+每个 PR 会自动跑测试和构建，由维护者审核后合并。合并后不会自动上线，维护者手动发布到 zonahu.github.io/watlife，campus.sola-spin.com 另行更新。改动依赖、构建配置或外部网址时，请在 PR 里说明原因。代码采用 [MIT 许可证](LICENSE)，提交 PR 即表示同意以同一许可证分享你的改动。`public/` 里的图片、视频和 WatLife 标志不在 MIT 范围内，想用到别处请先开 issue 问一声。地图数据 © OpenStreetMap 贡献者，按 ODbL 授权。
