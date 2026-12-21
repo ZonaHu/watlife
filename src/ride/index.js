@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import './ride.css';
 import { EN } from '../locale.js';
+import { buildPassages, findPassages, passageMap, passageTest } from './passages.js';
 import { clamp, lerp, smooth, unflat } from '../util.js';
 import { localLights } from '../detail/horizon.js';
 import { bakeSurfaces, bakeCampus, bakeHeights, solidGrid } from './bake.js';
@@ -14,7 +15,7 @@ import { trafficCar, carPaint, parkingView } from './car.js';
 import { buildTrip } from './trip.js';
 
 const t = (zh, en) => (EN ? en : zh);
-const STOPS = [['dc', 'DC', 'Davis Centre'], ['mc', 'MC', t('数学楼', 'Math & Computer')], ['dp', 'LIB', 'Dana Porter'], ['qnc', 'QNC', t('量子纳米中心', 'Quantum-Nano')], ['e7', 'PSE', 'E7'], ['slc', 'SLC', 'SLC'], ['pac', 'PAC', 'PAC'], ['v1', 'V1', 'V1']];
+const STOPS = [['dc', 'DC', 'Davis Centre'], ['mc', 'MC', t('数学楼', 'Math & Computer')], ['dp', 'LIB', 'Dana Porter'], ['qnc', 'QNC', t('量子纳米中心', 'Quantum-Nano')], ['e7', 'PSE', 'E7'], ['slc', 'SLC', 'SLC'], ['pac', 'PAC', 'PAC'], ['v1', 'V1', 'V1'], ['rch', 'RCH', 'RCH'], ['stc', 'STC', t('理科教学楼', 'Science Teaching')], ['hh', 'HH', t('文科楼', 'Hagey Hall')], ['rev', 'REV', 'REV'], ['opt', 'OPT', t('视光学院', 'Optometry')], ['uwp', 'UWP', 'UWP']];
 const KEYS = [ // day, dusk, night
   { el: 40, az: -38, sun: '#fff0d6', sunI: 4.3, hemi: .22, env: .95, exp: .80, bloom: .05, fog: [.60, .72, .86], far: 1700 },
   { el: 9, az: -78, sun: '#ffa05c', sunI: 3.6, hemi: .14, env: 1.0, exp: 1.06, bloom: .16, fog: [.62, .45, .36], far: 1300 },
@@ -34,8 +35,10 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
 
   // ---- what can be hit, and how high the ground is
   scene.updateMatrixWorld(true);
-  const solid = solidGrid(data), flats = world.group.children.filter((m) => m.isMesh && !m.isInstancedMesh && m.renderOrder <= -88 && m.renderOrder >= -100);
-  const heightAt = bakeHeights(renderer, scene, (o) => o === sim.group || o === detail.inside?.group || flats.includes(o) || (o.material?.transparent && !o.isInstancedMesh), H);
+  const wallAt = solidGrid(data), passages = findPassages(data, wallAt), under = passageTest(passages), solid = (x, z) => { const b = wallAt(x, z); return b && under(x, z).in > 0 ? null : b; }, flats = world.group.children.filter((m) => m.isMesh && !m.isInstancedMesh && m.renderOrder <= -88 && m.renderOrder >= -100);
+  const groundAt = bakeHeights(renderer, scene, (o) => o === sim.group || o === detail.inside?.group || flats.includes(o) || (o.material?.transparent && !o.isInstancedMesh), H);
+  const heightAt = (x, z) => { const h = groundAt(x, z); return h > .3 && under(x, z).in > 0 ? 0 : h; };
+  shared.uPass.value = passageMap(passages, H, tier.low ? 2048 : 4096); scene.add(buildPassages(passages, wallAt));
   await pause('heights');
 
   // ---- surfaces
@@ -80,7 +83,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     const m = o.material;
     if (!m || Array.isArray(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial) || m.userData.ride) return;
     if (!own.has(o) && !o.isInstancedMesh && m.vertexColors && !m.transparent && m.isMeshStandardMaterial) wall(m);
-    else dress(m, o.geometry.attributes.pl ? FIGURE : o.isInstancedMesh ? { key: 'prop', albedo: 'clearView(vRw, .8, 3.);' } : { key: 'plain' });
+    else dress(m, o.geometry.attributes.pl ? FIGURE : o.isInstancedMesh ? { key: 'prop', albedo: 'clearView(vRw, .8, 3.);' } : { key: 'plain', cut: !own.has(o) });
   });
   // Only the nearest lamps are real lights; the rest of the lamp light is in the baked map.
   const lights = []; scene.traverse((o) => { if (o.isPointLight || o.isSpotLight) lights.push(o); });
@@ -158,7 +161,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   }
   // picked by eye where the front door or the best side is not the first one found
   const PICKED = { dc: [211, -132, 2.95], mc: [80.8, -78.9, -2.73], dp: [194.9, 166.8, -2.94], e7: [430.2, -179, -2.67], qnc: [10.1, 10.2, 2.55] };
-  const spots = Object.fromEntries(STOPS.map(([id, ref]) => [id, PICKED[id] ? { x: PICKED[id][0], z: PICKED[id][1], yaw: PICKED[id][2] } : spotFor(ref)[0]]));
+  const spots = Object.fromEntries(STOPS.map(([id, ref]) => [id, PICKED[id] ? { x: PICKED[id][0], z: PICKED[id][1], yaw: PICKED[id][2] } : spotFor(ref)?.[0]]).filter(([, s]) => s));
   function goTo(id) { const s = spots[id] || spots.dc; pos.set(s.x, 0, s.z); pos.y = floorAt(s.x, s.z, .3); yaw = heading = s.yaw; speed = 0; lookYaw = lookPitch = 0; arrived = { x: s.x, z: s.z, ref: (STOPS.find((q) => q[0] === id) || STOPS[0])[1] }; placeT = 0; eyeY = pos.y; plants.frame(pos.x, pos.z); }
   goTo(params.get('ride') || 'dc');
 
@@ -190,7 +193,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
 
   // ---- interface
   const el = document.createElement('div'); el.id = 'ride';
-  el.innerHTML = `<header><a href="${EN ? '/en.html?explore' : '/?explore'}">← ${t('校园', 'Campus')}</a><nav aria-label="${t('去哪儿', 'Go to')}">${STOPS.map(([id, , name]) => `<button data-go="${id}">${name}</button>`).join('')}</nav></header>
+  el.innerHTML = `<header><a href="${EN ? '/en.html?explore' : '/?explore'}">← ${t('校园', 'Campus')}</a><nav aria-label="${t('去哪儿', 'Go to')}">${STOPS.filter(([id]) => spots[id]).map(([id, , name]) => `<button data-go="${id}">${name}</button>`).join('')}</nav></header>
     <p id="ride-place" aria-live="polite"></p>
     <p id="ride-tip"><span class="mouse">${t('W A S D 前进和转弯 · Shift 加速 · 拖动看四周', 'W A S D to move · Shift to go faster · drag to look')}</span><span class="touch">${t('左半边拖动前进 · 右半边拖动看四周', 'Drag on the left to move · on the right to look')}</span></p>
     <div id="ride-keys"><button data-act="sky"></button><button data-act="bike"></button><button data-act="view"></button></div>
@@ -290,7 +293,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   }
   // the main game opens this page in a frame and tells it who to follow
   const show = (job) => { trip.begin(job); first = trip.first; tod = todTo = job.tod ?? tod; trip.onJump(); api.hold = false; };
-  const api = (window.__ride = { trip, show, hide() { trip.end(); api.hold = true; }, THREE, spotFor, ready: false, marks, pos, spots, goTo, act, shared, rider, scene, camera, renderer, sun, key, frame, get dpr() { return dpr; }, get speed() { return speed; }, hit, heightAt,
+  const api = (window.__ride = { trip, show, hide() { trip.end(); api.hold = true; }, THREE, spotFor, ready: false, marks, pos, spots, goTo, act, shared, rider, scene, camera, renderer, sun, key, frame, get dpr() { return dpr; }, get speed() { return speed; }, hit, heightAt, passages, solid,
     set(o) { if ('tod' in o) { tod = todTo = o.tod; } if ('x' in o) { pos.x = o.x; pos.z = o.z; } if ('yaw' in o) yaw = heading = o.yaw; if ('first' in o) first = o.first; if ('riding' in o) riding = o.riding; if ('pitch' in o) lookPitch = o.pitch; if ('look' in o) lookYaw = o.look; idle = 0; snap = true; sync(); } });
   sim.step(20); sim.update();
   // cars that would drive through you are left out while they pass

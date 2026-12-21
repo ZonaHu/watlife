@@ -5,7 +5,7 @@ import { LAYER } from './bake.js';
 
 /** Shared by every material in the ride. */
 export const shared = {
-  uCol: { value: null }, uRel: { value: null }, uMap: { value: null }, uSky: { value: null },
+  uCol: { value: null }, uRel: { value: null }, uMap: { value: null }, uPass: { value: null }, uSky: { value: null },
   uHalf: { value: 830 }, uNightK: { value: 0 }, uDay: { value: 1 }, uSunD: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() },
   uClock: { value: 0 },
 };
@@ -91,12 +91,15 @@ const PARS = `
   vec3 surf(vec2 q, float l){ vec3 c = texture(uCol, vec3(q, l)).rgb; return c * c; }
   vec3 viewN(vec3 n){ return normalize((viewMatrix * vec4(n, 0.)).xyz); }`;
 
+// roads that run under a building: leave the wall open there
+const CUT = 'if (vRw.y > .034 && vRw.y < 4.4) { vec2 pw = texture2D(uPass, (vRw.xz + uHalf) / (2. * uHalf)).rg; if (pw.r > .5 && vRw.y < pw.g * 6.) discard; }';
+
 /** Add world position, lamp light and an optional surface to a lit material. */
-export function dress(mat, { key = '', pars = '', albedo = '', rough = '', normal = '', final = '', vertex = '', post = '', vertexPars = '', uniforms = {} } = {}) {
+export function dress(mat, { cut = false, key = '', pars = '', albedo = '', rough = '', normal = '', final = '', vertex = '', post = '', vertexPars = '', uniforms = {} } = {}) {
   if (mat.userData.ride) return mat;
   mat.userData.ride = true;
   const before = mat.onBeforeCompile, base = mat.customProgramCacheKey();
-  mat.customProgramCacheKey = () => base + '|ride:' + key;
+  mat.customProgramCacheKey = () => base + '|ride:' + key + (cut ? '|cut' : '');
   mat.onBeforeCompile = function (sh, r) {
     before.call(this, sh, r);
     Object.assign(sh.uniforms, shared, uniforms);
@@ -114,6 +117,7 @@ export function dress(mat, { key = '', pars = '', albedo = '', rough = '', norma
           #endif
           vRn = mat3(modelMatrix) * rn0; }`);
     let f = PARS + '\n' + pars + '\n' + sh.fragmentShader;
+    if (cut) f = 'uniform sampler2D uPass;\n' + f.replace('#include <clipping_planes_fragment>', CUT + '\n#include <clipping_planes_fragment>');
     const put = (at, code) => { if (code) f = f.replace(at, at + '\n' + code); };
     put('#include <alphamap_fragment>', albedo);
     put('#include <metalnessmap_fragment>', rough);
@@ -177,7 +181,7 @@ const WALL_ALBEDO = (guard) => `
     float low = wUp ? 1. : mix(.60, 1., smoothstep(0., 2.6, vRw.y));
     diffuseColor.rgb *= mix(vec3(1.), c * low, wK); }`;
 /** Brick where the model is red, cast concrete elsewhere. */
-export const wall = (mat, guard = '1.', key = 'wall') => dress(mat, {
+export const wall = (mat, guard = '1.', key = 'wall') => dress(mat, { cut: true,
   key: key + guard, pars: WALL_PARS, albedo: WALL_ALBEDO(guard),
   rough: 'roughnessFactor = mix(roughnessFactor, clamp(wR.b * 1.05, .3, 1.), wK * .8);',
   normal: '{ vec2 n = (wR.rg * 2. - 1.) * wK; vec3 g = normalize(vRn); vec3 w = wUp ? vec3(n.x, g.y, n.y) : wT * n.x + vec3(0., n.y, 0.) + g; normal = viewN(w); }',
@@ -240,7 +244,7 @@ const ROOM = `
 
 const isWall = 'abs(normalize(vRn).y) < .5';
 /** Glass quads of the close-up facades. */
-export const facadeGlass = (mat) => dress(mat, {
+export const facadeGlass = (mat) => dress(mat, { cut: true,
   key: 'glass-f', pars: ROOM + '\nvarying vec3 vPane;', vertexPars: 'attribute vec3 pane; varying vec3 vPane;\n', vertex: 'vPane = pane;',
   final: `{ vec3 N = normalize(vRn); if (dot(N, vRw - cameraPosition) > 0.) N = -N;
     float on = smoothstep(.02, .25, vGlow.r); vec3 V = normalize(vRw - cameraPosition);
@@ -253,7 +257,7 @@ export const facadeGlass = (mat) => dress(mat, {
     else { vec3 R = reflect(V, N); float F = .10 + .9 * pow(1. - abs(dot(V, N)), 5.); outgoingLight = mix(mix(outgoingLight * .55, hall, uNightK), textureCube(uSky, R).rgb, F); } }`,
 });
 /** Glass of the two landmark models: brightness of the vertex colour says which panes are lit. */
-export const landmarkGlass = (mat) => dress(mat, {
+export const landmarkGlass = (mat) => dress(mat, { cut: true,
   key: 'glass-l', pars: ROOM,
   final: `{ vec3 N = normalize(vRn); if (${isWall}) { vec3 V = normalize(vRw - cameraPosition); float on = smoothstep(.33, .8, vColor.r);
       vec3 tone = mix(vec3(1.,.74,.42), vColor.rgb, .45); vec3 c = room(vRw, V, N, .9, 3.58, 4.2, on, tone, 5.);

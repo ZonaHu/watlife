@@ -226,12 +226,15 @@ export function bakeHeights(renderer, scene, hide, H) {
   };
 }
 
-/** Footprints on a grid, for fast "is this point inside a building" tests. */
+/** What stands on the ground, on a grid, for fast "is this point inside a building" tests.
+ * Follows the drawn model (buildings.js): an outline made of parts is not drawn itself, and parts such as link bridges can be raised. */
 export function solidGrid(data) {
-  const S = 24, grid = new Map();
-  for (const b of data.buildings) {
-    if ((b.k === 'part' && b.parent >= 0) || b.k === 'roof' || b.mh > 2.5) continue;
-    const ring = unflat(b.p), holes = b.holes.map(unflat);
+  const S = 24, grid = new Map(), B = data.buildings, partArea = new Map(), part = (b) => b.k === 'part' && b.parent >= 0;
+  for (const b of B) if (part(b) && b.mh < 1) partArea.set(b.parent, (partArea.get(b.parent) || 0) + b.a);
+  for (const [i, own] of B.entries()) {
+    if (own.k === 'roof' || own.mh > 2.5 || (own.parts && (partArea.get(i) || 0) > .6 * own.a)) continue;
+    const b = part(own) ? { ...B[own.parent], h: own.h } : own, { p, holes: gaps } = own;
+    const ring = unflat(p), holes = gaps.map(unflat);
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     for (let i = Math.floor(x0 / S); i <= Math.floor(x1 / S); i++) for (let j = Math.floor(z0 / S); j <= Math.floor(z1 / S); j++) {
