@@ -68,14 +68,14 @@ function drawMap(canvas, data, places, path, from, to) {
   }
 }
 
-export function showWayfinding({ data, places, route, from, lessons, time }) {
+export function showWayfinding({ data, places, route, from, lessons, time, pick, walk }) {
   const dialog = document.createElement('dialog');
   dialog.id = 'wayfinding';
   dialog.setAttribute('aria-label', msg("从宿舍去上课"));
   dialog.innerHTML = `<form method="dialog"><button aria-label="${msg("关闭路线")}">×</button></form>
     <small>${msg("今日课表　/　查看时已暂停")}</small><h2></h2>
     <div class="map"><canvas></canvas><span>${msg("↑ 北")}</span></div>
-    <p aria-live="polite"></p><nav aria-label="${msg("选择目的地")}"></nav>
+    <p aria-live="polite"></p><div class="street"><button data-mode="walk">${msg("跟着走一遍")}</button><button data-mode="car">${msg("开车走一遍")}</button></div><nav aria-label="${msg("选择目的地")}"></nav>
     <footer>${msg("模拟步行路线 · 地图数据 © ")}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>${msg(" 贡献者")}</footer>`;
   const canvas = dialog.querySelector('canvas'), nav = dialog.querySelector('nav');
   let current;
@@ -98,12 +98,13 @@ export function showWayfinding({ data, places, route, from, lessons, time }) {
     };
     nav.append(button);
   }
+  dialog.querySelector('.street').onclick = e => { const b = e.target.closest('button'); if (b) walk(current.building, b.dataset.mode, current); };
   dialog.onkeydown = e => e.stopPropagation();
   const resize = new ResizeObserver(draw);
   dialog.onclose = () => { resize.disconnect(); dialog.remove(); };
   document.body.append(dialog);
   dialog.showModal();
-  nav.firstElementChild.click();
+  nav.children[Math.max(0, lessons.indexOf(pick))].click();
   resize.observe(canvas);
   return dialog;
 }

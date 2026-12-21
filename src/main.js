@@ -17,6 +17,7 @@ import { horizon, localLights } from './detail/horizon.js';
 import { crowdView } from './detail/crowd-view.js';
 import { buildDetail, detailIds } from './detail/index.js';
 import { PRESETS, FILM_DURATION, TOUR, TOUR_DURATION, filmAt, view } from './shots.js';
+import { Kit } from './detail/kit.js';
 import { clamp, lerp, smoother } from './util.js';
 
 const params = new URLSearchParams(location.search);
@@ -63,6 +64,8 @@ async function boot() {
     new THREE.Plane(new THREE.Vector3(0, 0, 1), H), new THREE.Plane(new THREE.Vector3(0, 0, -1), H),
   ];
 
+  const riding = params.has('ride') && !CAPTURE;
+  if (riding) Kit.foliage = true;
   const world = buildWorld(data, scene);
   const hifi = detailIds(data);
   const bld = buildBuildings(data, hifi);
@@ -87,6 +90,12 @@ async function boot() {
       detail.setNight(k.night);
     });
 
+  if (riding) {
+    const { startRide } = await import('./ride/index.js');
+    await startRide({ data, scene, sim, camera, renderer, env, detail, bld, world, labels, applyTod, params });
+    $('loading').classList.add('done');
+    return;
+  }
   const winter = winterLayer(scene, [...world.snowSurfaces,...detail.snowSurfaces, ...detail.facades.snowSurfaces, bld.mesh, ...detail.sites.surfaces]);
   if (!CAPTURE && params.has('coop')) {
     labels.group.visible = false;
@@ -658,6 +667,11 @@ async function boot() {
       last = now;
       if (passport?.active || game?.inParallel) {
         passport?.frame();
+        requestAnimationFrame(loop);
+        return;
+      }
+      if (game?.inStreet) {
+        game.streetFrame(dt);
         requestAnimationFrame(loop);
         return;
       }

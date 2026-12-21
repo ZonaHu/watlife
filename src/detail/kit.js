@@ -33,6 +33,13 @@ export class Kit {
     this.n = 0;
   }
   add(geo, hex, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) {
+    // Ride mode grows real foliage where the models use faceted balls.
+    if (Kit.foliage && geo.type === 'IcosahedronGeometry') {
+      const at = new THREE.Vector3(x, y, z);
+      if (this.frame) at.applyMatrix4(this.frame);
+      (this.leaves ||= []).push({ at, r: geo.parameters.radius, hex });
+      return this;
+    }
     _e.set(rx, ry, rz, 'YXZ');
     geo.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e), _one));
     if (this.frame) geo.applyMatrix4(this.frame);
@@ -72,9 +79,11 @@ export class Kit {
   mesh(material, shadows = true) {
     const m = new THREE.Mesh(this.build(), material);
     m.castShadow = m.receiveShadow = shadows;
+    if (this.leaves) m.userData.leaves = this.leaves;
     return m;
   }
 }
+Kit.foliage = false;
 
 /** Canvas texture drawn by `draw(ctx, w, h)`. */
 export function canvasTex(w, h, draw) {

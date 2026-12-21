@@ -15,6 +15,8 @@ import { gradPhoto } from './gradphoto.js';
 import { openDresser } from './dress.js';
 import { LAB_URL, practiceDialog } from './practice.js';
 import { showWayfinding } from './wayfinding.js';
+import { createStreet } from './street.js';
+import './street.css';
 import { Kit, sign, glowMaterial } from '../detail/kit.js';
 import { mulberry32, clamp, lerp } from '../util.js';
 import { createMusic } from '../music.js';
@@ -1093,7 +1095,8 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
   routeButton.onclick = () => {
     const lessons = lessonsToday();
     if (roomKind === 'dorm' && !visit && lessons.length) {
-      pausedDialog = showWayfinding({ data, places, route, from: life.player.home, lessons, time: hhmm });
+      const open = (pick) => { pausedDialog = showWayfinding({ data, places, route, from: life.player.home, lessons, time: hhmm, pick, walk(to, mode, lesson) { pausedDialog.close(); previewTrip(life.player.home, to, mode, `${hhmm(lesson.start)}　${lesson.course}`, () => open(lesson)); } }); };
+      open();
     }
   };
   roomEl.addEventListener('click', (e) => {
@@ -1226,14 +1229,6 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
   const traceEl = el('div', { class: 'bub me trace' });
   traceEl.style.display = 'none';
   bubbles.append(traceEl);
-  const routeLine = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 600), 3)), new THREE.LineBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.9, depthTest: false }));
-  routeLine.renderOrder = 5;
-  routeLine.frustumCulled = false;
-  routeLine.visible = false;
-  const routeEnd = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f2c14e', toneMapped: false, transparent: true, opacity: 0.9, depthTest: false }));
-  routeEnd.renderOrder = 5;
-  routeEnd.visible = false;
-  scene.add(routeLine, routeEnd);
   function startTrace(id) {
     const s = student(id);
     if (!s) return;
@@ -1245,10 +1240,9 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
     renderTab();
     bodyEl.scrollTop = 0;
   }
-  function stopTrace() { trace = null; routeLine.visible = routeEnd.visible = false; traceEl.style.display = 'none'; }
+  function stopTrace() { trace = null; traceEl.style.display = 'none'; }
   const whereText = (s) => (s.status !== 'study' ? STATUS[s.status] || s.status : s.away ? msg("不在校园") : s.act === 'travel' && s.move ? `${s.move.from} → ${s.move.to}` : s.loc || '');
-  let routeT = 0;
-  /** Each frame while following: note what they do, keep the camera on them, draw the way they are walking. */
+  /** Each frame while following: note what they do and keep the camera on them. */
   function tickTrace(dt) {
     const f = traced();
     if (!f) { if (trace) stopTrace(); return; }
@@ -1267,24 +1261,6 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
         trace.loc = null;
       } else if (at && trace.loc !== f.loc) { trace.loc = f.loc; focusOn(f); }
     }
-    // the route still ahead of them, and where it ends
-    routeT -= dt;
-    const mv = f.move, walking = q && mv && f.act === 'travel' && placeOf.has(mv.from) && placeOf.has(mv.to);
-    if (routeT <= 0) {
-      routeT = 0.25;
-      routeLine.visible = routeEnd.visible = !!walking && !inHall;
-      if (walking) {
-        const r = route(mv.from, mv.to), d = clamp((life.now - mv.t0) / Math.max(1, mv.t1 - mv.t0), 0, 1) * r.len;
-        const arr = routeLine.geometry.attributes.position.array;
-        let k = 0;
-        arr[k++] = q.x; arr[k++] = 0.25; arr[k++] = q.z;
-        for (let i = 1; i < r.pts.length && k < arr.length - 3; i++) if (r.cum[i] > d) { arr[k++] = r.pts[i][0]; arr[k++] = 0.25; arr[k++] = r.pts[i][1]; }
-        routeLine.geometry.setDrawRange(0, k / 3);
-        routeLine.geometry.attributes.position.needsUpdate = true;
-        const end = r.pts[r.pts.length - 1];
-        routeEnd.position.set(end[0], 0.2, end[1]);
-      }
-    }
     // a name tag over them, or over the building they are in
     const tx = q ? q.x : at ? at.x : null, tz = q ? q.z : at ? at.z : null, ty = q ? 5.2 : at ? at.h + 9 : 0;
     const on = tx !== null && !inHall && (() => { meV.set(tx, ty, tz).project(camera); return meV.z < 1 && Math.abs(meV.x) < 1.1 && Math.abs(meV.y) < 1.1; })();
@@ -1294,6 +1270,70 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
       if (traceEl.dataset.t !== text) { traceEl.dataset.t = text; traceEl.textContent = text; }
       traceEl.style.transform = `translate(-50%, -100%) translate(${((meV.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px, ${((-meV.y * 0.5 + 0.5) * window.innerHeight).toFixed(1)}px)`;
     }
+  }
+  // ---------------------------------------------------------------- from building to building, seen from the street
+  const street = createStreet();
+  let followAs = 'map', hurry = null, streetTrip = null; // 'map' | 'walk' | 'car'
+  const asEl = el('div', { id: 'follow-as', hidden: '', role: 'group' }, `<span></span>${[['map', EN ? 'Map' : '俯瞰'], ['walk', EN ? 'On foot' : '跟着走'], ['car', EN ? 'Drive' : '开车']].map(([k, n]) => `<button data-as="${k}">${n}</button>`).join('')}<button data-hurry hidden>${EN ? 'Skip to the next walk' : '快进到出门'}</button>`);
+  hud.append(asEl);
+  const followed = () => traced() || (life.player && life.player.status === 'study' && !life.player.away ? life.player : null);
+  const trip = (s) => (s && !s.away && s.act === 'travel' && s.move && placeOf.has(s.move.from) && placeOf.has(s.move.to) ? s.move : null);
+  const doorOf = (code) => { const p = placeOf.get(code), n = p.node; return { code, x: n >= 0 ? N[n * 2] : p.x, z: n >= 0 ? N[n * 2 + 1] : p.z }; };
+  const outfit = (id) => getLook(id) || randomLook(mulberry32(id * 7919 + 13), 0.7);
+  asEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button'), s = followed();
+    if (!b || !s) return;
+    if (b.dataset.as) {
+      followAs = b.dataset.as;
+      if (followAs !== 'map') { if (s.isPlayer) followPlayer = true; street.load(); } else hurry = null;
+    } else { hurry = { id: s.id, back: rate || lastRate }; setRate(5); }
+    drawFollow();
+  });
+  function drawFollow() {
+    const s = followed(), on = !!s && !inHall && !isTour() && !isArriving() && !iv;
+    asEl.hidden = !on;
+    if (!on) return;
+    const name = s.isPlayer ? (EN ? 'You' : '你') : s.name;
+    const text = followAs !== 'map' && trip(s) ? (EN ? `${name}: on the way to ${s.move.to}` : `${name}正在去 ${s.move.to} 的路上`) : followAs === 'map' ? (EN ? `When ${s.isPlayer ? 'you change' : name + ' changes'} buildings` : `${name}换楼的时候`) : hurry ? (EN ? 'Fast-forwarding…' : '正在快进…') : (EN ? `${name}: ${s.actText || ''} · switches when they set off` : `${name}在${s.loc ? ' ' + s.loc + ' ' : ''}${s.actText || ''}，出门就切过去`);
+    if (asEl.firstElementChild.textContent !== text) asEl.firstElementChild.textContent = text;
+    for (const b of asEl.querySelectorAll('[data-as]')) b.setAttribute('aria-pressed', b.dataset.as === followAs);
+    asEl.querySelector('[data-hurry]').hidden = followAs === 'map' || !!hurry;
+  }
+  /** Before each step of the game: is it time to go down to the street? */
+  function watchTrips() {
+    const s = followed(), mv = trip(s);
+    if (hurry && (!s || s.id !== hurry.id || rate !== 5)) hurry = null;
+    if (followAs === 'map' || !mv || skipUntil || iv || !rate || (RATES[rate] > 600 && !hurry) || pausedDialog?.open || life.now >= mv.t1 - 20000) return false;
+    if (hurry) { setRate(Math.min(hurry.back, 3)); hurry = null; }
+    streetTrip = { id: s.id, mv, part: (life.now - mv.t0) / (mv.t1 - mv.t0), arrived: false };
+    street.open({
+      from: doorOf(mv.from), to: doorOf(mv.to), who: s.name, look: outfit(s.id), mode: followAs, at: streetTrip.part, tod: ui.todTarget, live: true, why: '',
+      clock: () => life.cal.timeText, pick(m) { followAs = m; }, progress(part) { if (streetTrip) streetTrip.part = Math.max(streetTrip.part, part); },
+      arrive() { if (streetTrip) streetTrip.arrived = true; }, leave: leaveStreet,
+    });
+    return true;
+  }
+  /** While the street view is open its progress moves the clock, so the walk and the timetable stay in step. */
+  function streetFrame(dt) {
+    if (!streetTrip) return;
+    const { mv, part, arrived } = streetTrip, s = student(streetTrip.id);
+    if (!arrived) { const to = mv.t0 + Math.min(.995, part) * (mv.t1 - mv.t0); if (street.shown && to > life.now) life.advance((to - life.now) / 1000); }
+    // the model starts the next activity on its own ten-minute beat: go on until it has
+    else if (s && trip(s) === mv && life.now < mv.t1 + 1200000) life.advance(60);
+    else if (s && !streetTrip.told) { streetTrip.told = true; street.say(`${life.cal.timeText} · ${s.actText || ''}`); }
+    saveT -= dt;
+    if (saveT <= 0) { saveT = 4; save(); }
+  }
+  function leaveStreet(enter) {
+    const gone = streetTrip && student(streetTrip.id); streetTrip = null; street.close();
+    if (!enter) followAs = 'map';
+    else if (gone && gone.isPlayer) wantHall = true; else if (gone && placeOf.has(gone.loc)) visit = { code: gone.loc };
+    if (gone) focusOn(gone);
+    drawFollow(); renderTab();
+  }
+  /** Walk or drive a way from the timetable once, without moving the clock. */
+  function previewTrip(from, to, mode, why, back) {
+    street.open({ from: doorOf(from), to: doorOf(to), who: life.player.name, look: outfit(life.player.id), mode, at: 0, tod: ui.todTarget, live: false, why, leave() { street.close(); back(); } });
   }
   // names over nearby simulated students, so they can be told apart from the background crowd
   const TAGS = 10;
@@ -1423,6 +1463,7 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
       if(!rate)planner();
     }
     tickInterview(life.player);
+    if (watchTrips()) return;
     const pl = life.player;
     if (skipUntil && pl && (life.now >= skipUntil.t || (skipUntil.act !== undefined && (pl.act !== skipUntil.act || pl.sectionId !== skipUntil.sec)))) { const back = skipUntil.back; setRate(Math.min(back, 3) || 3); }
     // the old sandbox systems (trains, traffic, geese) follow along, capped so they stay watchable
@@ -1463,6 +1504,7 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
       if (peekEl.dataset.h !== peek) { peekEl.dataset.h = peek; peekEl.innerHTML = peek; }
       if (!pressing && !gameEl.classList.contains('min') && !(tab === 'me' && !pl)) renderTab();
       renderCard();
+      drawFollow();
       const inClass = pl && (pl.act === 'class' || pl.act === 'exam') && hallSection && roomWant && roomWant.withMe;
       classEl.hidden = !inClass;
       const visiting = !!(visit && roomWant && inHall);
@@ -1534,5 +1576,5 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
     return true;
   }
   return {future,yearbook(){if(!pausedDialog?.open)pausedDialog=yearbook(life,log)}, openParallel: parallels.open, get inParallel(){return parallels.visible}, get canBranch(){return !loading&&!saveOff&&!iv},
-    get memories(){return {id:book.current.id,origin:book.current.origin,events:log.filter(x=>x[1]==='outing'||x[1]==='rank'),count:book.lines.length}},  __pos: (id) => pos.get(id) || null, music, get trace() { return trace && { ...trace, s: traced() }; }, get visit() { return visit; }, visitBuilding(code) { visit = code ? { code } : null; }, startTrace, stopTrace, life, frame, draw, click, card, places, route, setRate, get rate() { return rate; }, get inHall() { return inHall; }, get room() { return roomKind; }, get indoor() { return inHall ? indoor : null; }, forceRoom(k) { forceRoom = k; }, get loading() { return !!loading; }, focusOn, skip, save, prepareLanguage() { if (loading || saveOff) return false; save(); return isArriving() || saveOk; } };
+    get memories(){return {id:book.current.id,origin:book.current.origin,events:log.filter(x=>x[1]==='outing'||x[1]==='rank'),count:book.lines.length}},  __pos: (id) => pos.get(id) || null, music, get trace() { return trace && { ...trace, s: traced() }; }, get visit() { return visit; }, visitBuilding(code) { visit = code ? { code } : null; }, startTrace, stopTrace, life, frame, draw, click, card, places, route, setRate, get rate() { return rate; }, get inHall() { return inHall; }, get inStreet() { return street.on; }, streetFrame, get room() { return roomKind; }, get indoor() { return inHall ? indoor : null; }, forceRoom(k) { forceRoom = k; }, get loading() { return !!loading; }, focusOn, skip, save, prepareLanguage() { if (loading || saveOff) return false; save(); return isArriving() || saveOk; } };
 }

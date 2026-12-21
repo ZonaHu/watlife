@@ -188,6 +188,8 @@ export default {
  "↑ 北": "↑ N",
  "选择目的地": "Choose a destination",
  "模拟步行路线 · 地图数据 © ": "Simulated walk · Map © ",
+ "跟着走一遍": "Walk it at street level",
+ "开车走一遍": "Drive it",
  " 贡献者": " contributors",
  "{1} → {2}　约 {3} 米": "{1} → {2} · about {3} m",
  "用 OpenStreetMap 真实数据搭的滑铁卢大学校园 3D 沙盒。非官方作品。": "Unofficial 3D Waterloo campus sandbox built with OpenStreetMap data.",

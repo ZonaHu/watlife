@@ -9,7 +9,7 @@ const heading = `<div class="wl-welcome"><div class="wl-kicker">WATERLOO　/　O
  <h2>${t('这一次，怎么过？','Your Waterloo.')}</h2></div>`
 return `${welcome ? heading : ''}
  <div class="wl-choices">${routes.map(([id,label,sub],i)=>`<button data-start="${id}"><span class="wl-number">0${i+1}</span><span><b>${label}</b><small>${sub}</small></span><i>↗</i></button>`).join('')}</div>
- <button data-start="decade" class="wl-future">${t("毕业十年后","10 Years Later")} <i>↗</i></button><div class="wl-more"><button data-start="friends">${t('同学来信','Classmate mail')}</button><button data-start="rank">Ranking Day</button><button data-start="yearbook">${t('毕业纪念册','Yearbook')}</button></div>`
+ <button data-start="decade" class="wl-future">${t("毕业十年后","10 Years Later")} <i>↗</i></button><div class="wl-more"><button data-start="friends">${t('同学来信','Classmate mail')}</button><button data-start="rank">Ranking Day</button><button data-start="yearbook">${t('毕业纪念册','Yearbook')}</button><a class="wl-ride" href="${t('/?ride','/en.html?ride')}">${t('骑车逛校园','Campus ride')}</a></div>`
 }
 
 // Built into both documents, also used when a saved language overrides the URL.

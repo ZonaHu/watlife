@@ -3,7 +3,7 @@ import { People } from './people.js';
 
 // The simulation owns the original slots. Pack only the visible students for drawing,
 // without changing identities, outfits, walk cycles or the deterministic capture path.
-export function crowdView(group, source, glow, clip) {
+export function crowdView(group, source, glow, clip, reach = 45) {
   const near = new People(source.max, glow, clip, 'high');
   const far = new People(source.max, glow, clip, 'low');
   group.add(near.mesh, far.mesh);
@@ -33,7 +33,7 @@ export function crowdView(group, source, glow, clip) {
         const p = bounds.center.fromArray(points, i * 16 + 12);
         p.y += 1;
         if (!frustum.intersectsSphere(bounds)) continue;
-        append(p.distanceToSquared(camera.position) < 45 * 45 ? near : far, i);
+        append(p.distanceToSquared(camera.position) < reach * reach ? near : far, i);
       }
     }
     publish(near);

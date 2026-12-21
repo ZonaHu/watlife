@@ -121,8 +121,8 @@ export function ribbon(gb, pts, width, y, color, ex = {}, offset = 0) {
     gb.vert(cx - nx * hw * m, y, cz - nz * hw * m, 0, 1, 0, color, ex);
     if (i > 0) {
       const k = base + i * 2;
-      gb.tri(k - 2, k - 1, k);
-      gb.tri(k - 1, k + 1, k);
+      gb.tri(k - 2, k, k - 1);
+      gb.tri(k - 1, k, k + 1);
     }
   }
 }
