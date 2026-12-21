@@ -1,0 +1,85 @@
+name: Publish to GitHub Pages
+
+# Started by hand only. It builds the reviewed `source` branch and puts the result on `main`,
+# which GitHub Pages serves at https://zonahu.github.io/watlife/
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Project code runs here, with a read-only token.
+    if: github.ref == 'refs/heads/source'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: source
+          persist-credentials: false
+      - id: commit
+        run: echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build:pages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist-pages
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    # This job can write to the repository, so it only copies files and never runs project code.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Copy the site onto main
+        env:
+          SITE: ${{ runner.temp }}/site
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          test -f "$SITE/index.html" && test -f "$SITE/en.html" && test -f "$SITE/campus.json"
+          # Older assets stay, so a page that is already open keeps working.
+          rsync -a --delete \
+            --exclude=/.git --exclude=/.github --exclude=/README.md --exclude=/LICENSE --exclude=/assets \
+            "$SITE/" ./
+          rsync -a "$SITE/assets/" ./assets/
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The site already matches source $COMMIT."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Publish source $COMMIT"
+          git push origin HEAD:main
+      - name: Ask GitHub Pages to rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

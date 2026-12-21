@@ -39,20 +39,9 @@ Useful addresses: `/?explore` skips the opening, `/?nogame` shows the campus wit
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/ZonaHu/watlife/issues), in English or Chinese. For a larger change, please open an issue first.
+Bug reports, ideas, translations and code are all welcome, in English or Chinese. Start with [CONTRIBUTING.md](CONTRIBUTING.md). [AGENTS.md](AGENTS.md) has the rules for people and AI tools working in the code.
 
-- Start your branch from `source` and open the pull request against `source`. The `main` branch only holds the built files that GitHub Pages serves.
-- Run `pnpm test` and `pnpm build` before you open a pull request.
-- Saves store the player's inputs and replay them. A change to the rules or to the order of random draws in `src/life/` can change old saves, so say so in the pull request.
-- Add both the Chinese and the English for any new text.
-- Keep students, instructors and employers fictional. Do not add official logos, or images, music or models that you do not have the right to share.
-- Say when something is a guess. Room layouts that are not mapped are labelled as illustrative in the game.
-
-### Review and release
-
-1. Every pull request runs the tests and both builds. A first-time contributor's run waits for the maintainer to approve it.
-2. The maintainer reviews and merges. Changes to dependencies, build files, workflows and outside addresses get a closer look, so please explain them.
-3. Merging does not publish anything. The maintainer runs the **Publish to GitHub Pages** workflow to update zonahu.github.io/watlife.
+Pull requests go to `source`. The `main` branch only holds the built files that GitHub Pages serves. The maintainer reviews every pull request and updates the site by hand, so merging does not publish anything.
 
 ## What is real and what is made up
 
@@ -88,13 +77,6 @@ WatLife 是一款在浏览器里玩的非官方滑铁卢大学校园模拟游戏
 
 本地运行需要 Node.js 22 和 pnpm：先 `pnpm install`，再 `pnpm dev`，然后打开 http://localhost:5183 。
 
-想参与的话：
+想参与的话，请看 [CONTRIBUTING.md](CONTRIBUTING.md#参与-watlife)，中英文都可以。代码里的规则在 [AGENTS.md](AGENTS.md)。PR 请提到 `source`；`main` 只放 GitHub Pages 用的构建文件。每个 PR 由维护者审核，网站另外手动更新，合并后不会自动上线。
 
-- 问题和想法请发到 [Issues](https://github.com/ZonaHu/watlife/issues)，中英文都可以。改动较大时请先开 issue 聊一下。
-- 从 `source` 分支开始改，PR 也提到 `source`。`main` 只放 GitHub Pages 用的构建文件。
-- 提交前跑 `pnpm test` 和 `pnpm build`。
-- 存档靠重放玩家的操作来恢复。改了 `src/life/` 里的规则或随机数顺序，旧存档的结果可能会变，请在 PR 里说明。
-- 新文字请同时写中文和英文。
-- 学生、老师和雇主都保持虚构。不要加入官方标志，也不要加入没有授权的图片、音乐或模型。
-
-每个 PR 会自动跑测试和构建，由维护者审核后合并。合并后不会自动上线，维护者手动发布到 zonahu.github.io/watlife。改动依赖、构建配置或外部网址时，请在 PR 里说明原因。代码采用 [MIT 许可证](LICENSE)，提交 PR 即表示同意以同一许可证分享你的改动。`public/` 里的图片、视频和 WatLife 标志不在 MIT 范围内，想用到别处请先开 issue 问一声。地图数据 © OpenStreetMap 贡献者，按 ODbL 授权。
+代码采用 [MIT 许可证](LICENSE)，提交 PR 即表示同意以同一许可证分享你的改动。`public/` 里的图片、视频和 WatLife 标志不在 MIT 范围内，想用到别处请先开 issue 问一声。地图数据 © OpenStreetMap 贡献者，按 ODbL 授权。
