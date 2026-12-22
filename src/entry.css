@@ -2,6 +2,7 @@
 #gate ~ :is(#hud,#film,#loading,#c){display:none}
 #gate #arrival{position:relative;min-height:max(100%,350px);background:linear-gradient(#050e1dc4,transparent 24%,#08112322 36%,#081123e6 94%),linear-gradient(90deg,#020e2099,transparent 72%)}
 #gate header a{display:grid;place-items:center;text-decoration:none}
+#gate.opening :is(.wl-start,footer,header > :not(.wordmark)){visibility:hidden}
 #gate .wl-start {display:flex;flex-direction:column;bottom:max(7vh,46px)}
 html #gate .wl-start h1{font:400 clamp(32px,4.7vw,82px)/1.1 Georgia,'Songti SC',serif;color:#fff9e8;letter-spacing:-.026em;text-shadow:0 3px 28px #050b19b0;margin:0 0 12px}
 #gate .gate-info{order:-1;display:block;margin:0 0 16px;font:400 clamp(13px,1.12vw,18px)/1.5 var(--ui);color:#f2f4fb;max-width:69ch}

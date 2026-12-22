@@ -1,7 +1,7 @@
 import {msg} from '../locale.js';
 // A north-up pocket map of the game's walking network. Use the same points as
 // the walking animation, including the outdoor nodes chosen for each doorway.
-function drawMap(canvas, data, places, path, from, to) {
+export function drawMap(canvas, data, places, path, from, to) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   const scale = Math.min(devicePixelRatio || 1, 2);

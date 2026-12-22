@@ -52,6 +52,15 @@
       <b>Ten years later.</b> Make three choices on campus, then jump ahead ten years.
     </td>
   </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/readme/timetable.jpg" alt="The timetable page: an example Monday with one change of class in time, one tight and one too far, next to a map of the walk">
+      <b>Check your own timetable.</b> Enter your classes and their buildings and see whether you can walk to each one in time. This page works on its own, without the game.
+    </td>
+    <td valign="top">
+      Walking distances come from OpenStreetMap paths and mapped entrances. They are estimates: stairs, lifts, bridges, tunnels and shortcuts through buildings are not counted.
+    </td>
+  </tr>
 </table>
 
 <p align="center">
@@ -91,6 +100,7 @@ Useful addresses: `/?explore` skips the opening, `/?nogame` shows the campus wit
 | `src/detail/` | Close-up models: ION station, DC, trains and people |
 | `src/ride/` | Campus ride at eye level (`/?ride`), by bike or on foot |
 | `src/footways.js` | Walking routes between buildings, on footpaths, roads and plazas |
+| `src/timetable/` | The timetable page (`/?timetable`): can you walk between your classes in time |
 | `src/en.js` | English text, keyed by the Chinese original |
 | `public/campus.json`, `public/indoor.json` | Map data made from OpenStreetMap |
 | `tools/` | Tests and the map-data scripts |
@@ -104,7 +114,7 @@ Pull requests go to `source`. The `main` branch only holds the built files that 
 
 ## What is real and what is made up
 
-Building outlines, roads, paths, tracks, stops and the DC ground-floor plan come from OpenStreetMap. E7 room numbers and seat counts come from the university's public booking information. Facades, furniture, most room layouts, timetables, people, employers, grades, money and hiring results are illustrative or invented, and are not real statistics.
+Building outlines, roads, paths, tracks, stops and the DC ground-floor plan come from OpenStreetMap. E7 room numbers and seat counts come from the university's public booking information. Facades, furniture, most room layouts, timetables, people, employers, grades, money and hiring results are illustrative or invented, and are not real statistics. Walking distances and times are estimates from OpenStreetMap ways and mapped entrances.
 
 ## Map data
 
@@ -145,6 +155,7 @@ WatLife 是一款在浏览器里玩的非官方滑铁卢大学校园模拟游戏
 - **从 1A 开始**：坐 ION 到校，选专业，住进宿舍，按课表过每个学期。
 - **骑车逛校园**：骑车或走路，用平视角度逛校园，白天、黄昏、夜晚都可以。
 - **去上课**：在地图上看当天的路线，跟着走一遍，或者开车走一遍。
+- **查自己的课表**：填上每节课的时间和教学楼，看每个课间走不走得到。这一页不用进游戏就能用。
 - **同一个夏天，两份 Co-op**：一份多伦多的企业实习，一份校内研究，两条路各投一份，看各自走到哪。
 - **Ranking Day**：给匹配结果排序，看最后怎么配。规则是游戏里的简化版。
 - **毕业十年后**：在校做三个选择，再快进十年。
