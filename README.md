@@ -90,6 +90,7 @@ Useful addresses: `/?explore` skips the opening, `/?nogame` shows the campus wit
 | `src/life/parallel.js`, `src/decade/` | Parallel lives, and the ten years after graduation |
 | `src/detail/` | Close-up models: ION station, DC, trains and people |
 | `src/ride/` | Campus ride at eye level (`/?ride`), by bike or on foot |
+| `src/footways.js` | Walking routes between buildings, on footpaths, roads and plazas |
 | `src/en.js` | English text, keyed by the Chinese original |
 | `public/campus.json`, `public/indoor.json` | Map data made from OpenStreetMap |
 | `tools/` | Tests and the map-data scripts |
