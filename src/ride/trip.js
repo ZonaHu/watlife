@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { EN } from '../locale.js';
 import { clamp } from '../util.js';
 import { network, roadGraph, track, pace } from './route.js';
+import { footways, walkLine } from '../footways.js';
 import { buildCar } from './car.js';
 
 const t = (zh, en) => (EN ? en : zh);
@@ -11,7 +12,7 @@ const WALK = 1.5, DRIVE = 9.5, RATES = [1, 3, 8];
 
 export function buildTrip({ data, scene, solid, rider }) {
   const car = buildCar(scene);
-  const nets = {}, net = (mode) => (nets[mode] ||= mode === 'car' ? (() => { const g = roadGraph(data.roads); return network(g.nodes, g.edges, solid, g.lane); })() : network(data.walk.nodes, data.walk.edges, solid));
+  const nets = {}, net = (mode) => (nets[mode] ||= mode === 'car' ? (() => { const g = roadGraph(data.roads); return network(g.nodes, g.edges, solid, g.lane); })() : (() => { const g = footways(data); return network(g.nodes, g.edges, solid, null, (ids) => walkLine(g, ids).pts); })());
   let job = null, way = null, limit = null, s = 0, v = 0, rate = 1, mode = 'walk', done = false, swoop = 0;
 
   const el = document.createElement('div'); el.id = 'trip'; el.hidden = true;

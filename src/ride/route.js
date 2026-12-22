@@ -2,8 +2,11 @@
 // Ways that cut through a building are avoided, because the camera cannot follow indoors.
 import { clamp } from '../util.js';
 
-/** Shortest ways on a network of [x, z, x, z, …] nodes and [a, b, a, b, …] edges, keeping out of `solid`. */
-export function network(nodes, edges, solid, lane = null) {
+/**
+ * Shortest ways on a network of [x, z, x, z, …] nodes and [a, b, a, b, …] edges, keeping out of `solid`.
+ * `shape` turns the node numbers of a way into the points to follow, for ways that do not run down the middle.
+ */
+export function network(nodes, edges, solid, lane = null, shape = null) {
   const n = nodes.length / 2, near = Array.from({ length: n }, () => []);
   const X = (i) => nodes[i * 2], Z = (i) => nodes[i * 2 + 1];
   for (let i = 0; i < edges.length; i += 2) {
@@ -41,6 +44,7 @@ export function network(nodes, edges, solid, lane = null) {
         for (let i = heap.length - 1; i > 0;) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; }
       }
     }
+    if (shape) { const ids = []; for (let i = goal; i >= 0; i = prev[i]) ids.push(i); return shape(ids.reverse()); }
     const out = []; for (let i = goal; i >= 0; i = prev[i]) out.push([X(i), Z(i), lane ? lane[i] : 1]);
     return out.reverse();
   };

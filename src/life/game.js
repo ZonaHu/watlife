@@ -16,6 +16,7 @@ import { openDresser } from './dress.js';
 import { LAB_URL, practiceDialog } from './practice.js';
 import { showWayfinding } from './wayfinding.js';
 import { createStreet } from './street.js';
+import { building, doorways, footways, router } from '../footways.js';
 import './street.css';
 import { Kit, sign, glowMaterial } from '../detail/kit.js';
 import { mulberry32, clamp, lerp } from '../util.js';
@@ -46,42 +47,13 @@ const STATUS = { study: msg("在读"), coop: msg("实习中"), off: msg("休学�
 export function campusPaths(data, sim, detail) {
   // ---------------------------------------------------------------- places on the real map
   const places = [];
-  const B = data.buildings;
-  const findB = (code) => {
-    const name = ALIAS[code] || code;
-    let best = null;
-    for (const b of B) {
-      if (b.k === 'part' && b.parent >= 0) continue;
-      if ((b.sn === name || b.r === name) && (!best || b.a > best.a)) best = b;
-    }
-    return best;
-  };
+  const findB = (code) => building(data, ALIAS[code] || code);
   for (const code of [...ACADEMIC, ...Object.keys(KINDS)]) {
     const b = findB(code);
     if (b) places.push({ code, x: b.c[0], z: b.c[1], h: b.h || 12, kind: KINDS[code] || 'academic', name: b.n || code, zh: b.zh || '' });
   }
-  const N = sim.walkNodes, adj = sim.walkAdj, nn = N.length / 2;
-  // the walk network has stray islands: route only on its biggest connected piece
-  const comp = new Int32Array(nn).fill(-1);
-  let mainComp = 0, mainSize = 0;
-  for (let i = 0, c = 0; i < nn; i++) {
-    if (comp[i] >= 0 || !adj[i].length) continue;
-    let size = 0;
-    const stack = [i];
-    comp[i] = c;
-    while (stack.length) { const a = stack.pop(); size++; for (const b of adj[a]) if (comp[b] < 0) { comp[b] = c; stack.push(b); } }
-    if (size > mainSize) { mainSize = size; mainComp = c; }
-    c++;
-  }
-  const nearestNode = (x, z) => {
-    let best = -1, bd = 1e18;
-    for (let i = 0; i < nn; i++) {
-      if (comp[i] !== mainComp) continue;
-      const d = (N[i * 2] - x) ** 2 + (N[i * 2 + 1] - z) ** 2;
-      if (d < bd) { bd = d; best = i; }
-    }
-    return best;
-  };
+  // Doors are chosen on the footpaths alone, as before. Routes may also use roads and plaza edges.
+  const net = footways(data), doors = doorways(data), N = net.nodes;
   {
     const st = detail.station;
     if (st) places.push({ code: 'ION', x: st.centre[0], z: st.centre[1], h: 4, kind: 'gate', name: msg("ION 轻轨站"), zh: '' });
@@ -89,7 +61,7 @@ export function campusPaths(data, sim, detail) {
     if (bus.length) places.push({ code: 'BUS', x: bus.reduce((t, b) => t + b.x, 0) / bus.length, z: bus.reduce((t, b) => t + b.z, 0) / bus.length, h: 4, kind: 'gate', name: msg("巴士总站"), zh: '' });
     let s = -1, n = -1;
     for (const i of sim.walkCore) {
-      if (comp[i] !== mainComp) continue;
+      if (!doors.inMain(i)) continue;
       if (s < 0 || N[i * 2 + 1] > N[s * 2 + 1]) s = i;
       if (n < 0 || N[i * 2 + 1] < N[n * 2 + 1]) n = i;
     }
@@ -99,86 +71,22 @@ export function campusPaths(data, sim, detail) {
   const placeOf = new Map(places.map((p) => [p.code, p]));
   // A building's "door": the nearest footpath node that is not inside any building outline, so someone
   // standing there can be seen from above.
-  const outlines = B.filter((b) => b.p && b.p.length >= 6).map((b) => {
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-    for (let i = 0; i < b.p.length; i += 2) { x0 = Math.min(x0, b.p[i]); x1 = Math.max(x1, b.p[i]); z0 = Math.min(z0, b.p[i + 1]); z1 = Math.max(z1, b.p[i + 1]); }
-    return { p: b.p, x0, x1, z0, z1 };
-  });
-  const inside = (q, x, z) => {
-    let c = false;
-    for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if ((q[i + 1] > z) !== (q[j + 1] > z) && x < ((q[j] - q[i]) * (z - q[i + 1])) / (q[j + 1] - q[i + 1]) + q[i]) c = !c;
-    return c;
-  };
-  const indoors = (x, z) => outlines.some((o) => x >= o.x0 - 1 && x <= o.x1 + 1 && z >= o.z0 - 1 && z <= o.z1 + 1 && inside(o.p, x, z));
-  const doorNode = (x, z) => {
-    const cand = [];
-    for (let i = 0; i < nn; i++) if (comp[i] === mainComp) cand.push([(N[i * 2] - x) ** 2 + (N[i * 2 + 1] - z) ** 2, i]);
-    cand.sort((a, b) => a[0] - b[0]);
-    for (let k = 0; k < Math.min(400, cand.length); k++) if (!indoors(N[cand[k][1] * 2], N[cand[k][1] * 2 + 1])) return cand[k][1];
-    return cand.length ? cand[0][1] : -1;
-  };
-  for (const p of places) p.node = p.kind === 'gate' ? nearestNode(p.x, p.z) : doorNode(p.x, p.z);
+  for (const p of places) p.node = p.kind === 'gate' ? doors.nearest(p.x, p.z) : doors.door(p.x, p.z);
 
-  // ---------------------------------------------------------------- routes along the footpath network
-  const trees = new Map();
-  const tree = (src) => {
-    let prev = trees.get(src);
-    if (prev) return prev;
-    prev = new Int32Array(nn).fill(-1);
-    // Heap entries are doubles. Rounding down here makes a fresh entry look
-    // stale (d > dist[a]), disconnecting paths and triggering the straight fallback.
-    const dist = new Float64Array(nn).fill(Infinity);
-    const heap = [[0, src]];
-    dist[src] = 0;
-    prev[src] = src;
-    while (heap.length) {
-      // small binary heap on [d, node]
-      const top = heap[0], last = heap.pop();
-      if (heap.length) {
-        heap[0] = last;
-        for (let i = 0; ;) {
-          const l = i * 2 + 1, r = l + 1;
-          let m = i;
-          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
-          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
-          if (m === i) break;
-          [heap[i], heap[m]] = [heap[m], heap[i]];
-          i = m;
-        }
-      }
-      const [d, a] = top;
-      if (d > dist[a]) continue;
-      for (const b of adj[a]) {
-        const nd = d + Math.hypot(N[b * 2] - N[a * 2], N[b * 2 + 1] - N[a * 2 + 1]);
-        if (nd < dist[b]) {
-          dist[b] = nd;
-          prev[b] = a;
-          heap.push([nd, b]);
-          for (let i = heap.length - 1; i > 0;) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; }
-        }
-      }
-    }
-    trees.set(src, prev);
-    return prev;
-  };
-  const routes = new Map();
+  // ---------------------------------------------------------------- routes along the walking network
+  const find = router(net), routes = new Map();
   const route = (a, b) => {
     const key = a + '>' + b;
     let r = routes.get(key);
     if (r) return r;
     const pa = placeOf.get(a), pb = placeOf.get(b);
-    const pts = [];
-    if (pa && pb && pa.node >= 0 && pb.node >= 0) {
-      const prev = tree(pa.node);
-      if (prev[pb.node] >= 0) {
-        for (let n = pb.node; ; n = prev[n]) { pts.push([N[n * 2], N[n * 2 + 1]]); if (n === pa.node) break; }
-        pts.reverse();
-      }
+    r = pa && pb && pa.node >= 0 && pb.node >= 0 ? find(pa.node, pb.node) : null;
+    if (!r || r.pts.length < 2) { // no way found: a straight line, so the figures still move
+      const pts = [[pa ? pa.x : 0, pa ? pa.z : 0], [pb ? pb.x : 0, pb ? pb.z : 0]];
+      r = { pts, cum: [0, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])] };
+      r.len = r.cum[1];
     }
-    if (pts.length < 2) { pts.length = 0; pts.push([pa ? pa.x : 0, pa ? pa.z : 0], [pb ? pb.x : 0, pb ? pb.z : 0]); }
-    const cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    r = { pts, cum, len: cum[cum.length - 1] || 1 };
+    r.len ||= 1;
     routes.set(key, r);
     return r;
   };
