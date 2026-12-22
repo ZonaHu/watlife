@@ -233,6 +233,19 @@ const ROOM = `
     if (p.y > fh - .35 - drop) { float slat = mix(.72 + .28 * smoothstep(.15, .5, abs(fract(p.y * 16.) - .5)), .87, smoothstep(.006, .02, gPx)); vec3 bl = vec3(.72,.69,.62) * slat; col = mix(bl * vec3(.60,.66,.74) * uDay * .42, bl * tone * on * .62 + bl * .012, uNightK); }
     return col;
   }
+  /** A covered link between buildings: floor, ceiling lamps and a handrail, and out through the windows on the far side. D is its width. */
+  vec3 corridor(vec3 P, vec3 V, vec3 N, float y0, float fh, float D){
+    vec3 T = normalize(vec3(-N.z, 0., N.x)); vec3 d = vec3(dot(V, T), V.y, max(-dot(V, N), .02));
+    float lvl = floor((P.y - y0) / fh), top = fh - .35; vec3 p = vec3(dot(P, T), P.y - y0 - lvl * fh, 0.);
+    float ty = max(((d.y > 0. ? top : 0.) - p.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y), 0.), tz = D / d.z, t = min(ty, tz);
+    vec3 h = p + d * t, c = vec3(.72); float lamp = 0., open = 0.;
+    if (t == tz) { c = vec3(.60,.58,.54); open = step(abs(fract(h.x / 2.4) - .5), .465) * step(.95, h.y) * step(h.y, top - .22) * step(.03, abs(h.y - 1.08)); if (h.y < .12) c *= .45; }
+    else if (d.y > 0.) lamp = step(abs(fract(h.x / 3.2) - .5), .20) * step(abs(h.z / D - .5), .09);
+    else c = vec3(.25,.26,.28) * (.93 + .07 * step(.03, fract(h.x / 1.2)));
+    vec3 tone = vec3(1.,.87,.68); float fall = 1. / (1. + h.z * .16);
+    vec3 col = c * mix(vec3(.62,.70,.80) * fall * uDay * .80 + tone * .10, tone * (.50 + .16 * h.y / fh) + vec3(.014,.018,.030), uNightK) + tone * lamp * mix(.4, 2.2, uNightK);
+    return mix(col, min(textureCube(uSky, V).rgb, vec3(2.)) * .82 + tone * .035 * uNightK, open);
+  }
   /** Glass over a room: the room, tinted, under a reflection of the sky and tree line. */
   vec3 pane(vec3 P, vec3 N, vec3 inside, vec3 tint, float base){
     vec3 V = normalize(P - cameraPosition); vec3 T = normalize(vec3(-N.z, 0.0001, N.x));
@@ -251,7 +264,8 @@ export const facadeGlass = (mat) => dress(mat, { cut: true,
     // the great hall under the glass vault: warm light from below, darker towards the crown
     vec3 hall = vGlow.b > vGlow.r ? vec3(.46,.31,.155) * (.30 + .70 * exp(-max(vRw.y - 11., 0.) * .16)) * (.88 + .2 * rn(vRw.xz * .22)) * (.25 + 1.9 * diffuseColor.g) : vGlow;
     if (vPane.z > .5) { float s = floor(mod(vPane.z, 97.)); vec3 tone = mix(vec3(1.,.70,.38), vec3(1.,.84,.62), rh(vec2(s, 4.)));
-      vec3 c = room(vRw, V, N, vPane.x, vPane.y, 4.6, on * (.75 + .5 * vGlow.r), tone, s);
+      float link = fract(vPane.z) * 10.;
+      vec3 c = link > 1. ? corridor(vRw, V, N, vPane.x, vPane.y, link) : room(vRw, V, N, vPane.x, vPane.y, 4.6, on * (.75 + .5 * vGlow.r), tone, s);
       outgoingLight = pane(vRw, N, c, vec3(.86,.94,.93), .13); }
     else if (${isWall}) outgoingLight = pane(vRw, N, mix(vGlow * .25, hall, uNightK) + diffuseColor.rgb * .25 * mix(1., .08, uNightK), vec3(.9), .13);
     else { vec3 R = reflect(V, N); float F = .10 + .9 * pow(1. - abs(dot(V, N)), 5.); outgoingLight = mix(mix(outgoingLight * .55, hall, uNightK), textureCube(uSky, R).rgb, F); } }`,
@@ -275,7 +289,8 @@ export const massing = (mat) => {
       .replace('#include <opaque_fragment>', `
         if (wMask > .01 && ${isWall}) { vec3 N = normalize(vRn); if (dot(N, vRw - cameraPosition) > 0.) N = -N; vec3 V = normalize(vRw - cameraPosition);
           float fh = max(vBinfo.w, 2.6), y0 = vRw.y - vWuv.y; float on = smoothstep(.2, .6, wLit);
-          vec3 c = room(vRw, V, N, y0, fh, 4.4, on, mix(vec3(1.,.76,.46), wCol, .35), floor(vBinfo.x * 90.));
+          float link = fract(vBinfo.y) * 20.;
+          vec3 c = link > 1. ? corridor(vRw, V, N, y0, fh, link) : room(vRw, V, N, y0, fh, 4.4, on, mix(vec3(1.,.76,.46), wCol, .35), floor(vBinfo.x * 90.));
           // the opening is set back: its top and side edges fall in shadow
           outgoingLight = mix(outgoingLight, pane(vRw, N, c, vec3(.88,.94,.94), .12), clamp(wMask, 0., 1.)); }
         #include <opaque_fragment>`);

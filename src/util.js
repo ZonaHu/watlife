@@ -32,6 +32,26 @@ export function signedArea(pts) {
   return a / 2;
 }
 
+/** How wide a covered link between two buildings is, in metres; 0 for anything else.
+ * A link is a raised, narrow piece with open air along both long sides. Its windows look into a corridor, not into rooms. */
+export function linkWidth(b, all) {
+  if (b.k === 'roof' || b.mh < 2.4 || b.h - b.mh < 2.4) return 0;
+  const p = unflat(b.p), side = p.map((a, i) => Math.hypot(p[(i + 1) % p.length][0] - a[0], p[(i + 1) % p.length][1] - a[1]));
+  const half = side.reduce((s, l) => s + l, 0) / 2, w = b.a / half; // for a long strip this is close to its width
+  if (!(w < 3.5 || (w < 4 && half > 17) || b.k === 'bridge')) return 0;
+  // an upper floor that only sticks out of a facade has the building right behind it
+  const y = (b.mh + b.h) / 2, out = signedArea(p) > 0 ? 1.2 : -1.2, longest = Math.max(...side);
+  const near = all.filter((q) => q !== b && q.k !== 'roof' && q.mh < y && q.h > y && Math.hypot(q.c[0] - b.c[0], q.c[1] - b.c[1]) < 200).map((q) => unflat(q.p));
+  for (let i = 0; i < p.length; i++) {
+    if (side[i] < longest * .6) continue;
+    const a = p[i], c = p[(i + 1) % p.length], nx = (c[1] - a[1]) / side[i] * out, nz = -(c[0] - a[0]) / side[i] * out;
+    let shut = 0;
+    for (let k = 1; k < 10; k++) { const x = a[0] + (c[0] - a[0]) * k / 10 + nx, z = a[1] + (c[1] - a[1]) * k / 10 + nz; if (near.some((q) => pointInPoly(x, z, q))) shut++; }
+    if (shut > 4) return 0;
+  }
+  return clamp(w * 1.12, 2, 4.6);
+}
+
 export function pointInPoly(x, z, pts) {
   let c = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
