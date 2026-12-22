@@ -10,8 +10,8 @@ import { buildCar } from './car.js';
 const t = (zh, en) => (EN ? en : zh);
 const WALK = 1.5, DRIVE = 9.5, RATES = [1, 3, 8];
 
-export function buildTrip({ data, scene, solid, rider }) {
-  const car = buildCar(scene);
+export function buildTrip({ data, scene, solid, block, rider }) {
+  const car = buildCar(scene, data);
   const nets = {}, net = (mode) => (nets[mode] ||= mode === 'car' ? (() => { const g = roadGraph(data.roads); return network(g.nodes, g.edges, solid, g.lane); })() : (() => { const g = footways(data); return network(g.nodes, g.edges, solid, null, (ids) => walkLine(g, ids).pts); })());
   let job = null, way = null, limit = null, s = 0, v = 0, rate = 1, mode = 'walk', done = false, swoop = 0;
 
@@ -70,7 +70,7 @@ export function buildTrip({ data, scene, solid, rider }) {
   };
   function lay(part) {
     const pts = net(mode)([job.from.x, job.from.z], [job.to.x, job.to.z]);
-    way = track(pts.length > 1 ? pts : [[job.from.x, job.from.z], [job.to.x, job.to.z]], mode === 'car' ? { side: 1, round: 3.2, solid, clear: 1 } : { side: .55, round: 1.6, solid });
+    way = track(pts.length > 1 ? pts : [[job.from.x, job.from.z], [job.to.x, job.to.z]], mode === 'car' ? { side: 1, round: 3.2, solid, clear: 1 } : { side: .55, round: 1.6, solid, block });
     limit = mode === 'car' ? pace(way, DRIVE) : null; s = part * way.length; v = part > 0 && !done ? (mode === 'car' ? limit(s) : WALK) : 0;
   }
   function pass(b) {

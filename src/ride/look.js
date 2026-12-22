@@ -94,12 +94,19 @@ const PARS = `
 // roads that run under a building: leave the wall open there
 const CUT = 'if (vRw.y > .034 && vRw.y < 4.4) { vec2 pw = texture2D(uPass, (vRw.xz + uHalf) / (2. * uHalf)).rg; if (pw.r > .5 && vRw.y < pw.g * 6.) discard; }';
 
-/** Add world position, lamp light and an optional surface to a lit material. */
-export function dress(mat, { cut = false, key = '', pars = '', albedo = '', rough = '', normal = '', final = '', vertex = '', post = '', vertexPars = '', uniforms = {} } = {}) {
+// The same lamp light with a direction, for things seen up close: it comes from where the baked map gets brighter, and glints on smooth paint.
+const SHAPED = `if (uNightK > .01) { vec3 rN = normalize((vec4(normal, 0.) * viewMatrix).xyz), rV = normalize(cameraPosition - vRw); vec2 rE = vec2(1.7, 0.);
+        float here = campusAt(vRw.xz).b; vec2 to = vec2(campusAt(vRw.xz + rE.xy).b - campusAt(vRw.xz - rE.xy).b, campusAt(vRw.xz + rE.yx).b - campusAt(vRw.xz - rE.yx).b);
+        vec3 rL = normalize(vec3(to.x * 1.6, .10 + .34 * here, to.y * 1.6)), rH = normalize(rL + rV); float up = exp(-max(vRw.y - 3.8, 0.) * .42), gloss = pow(1. - roughnessFactor, 2.);
+        vec3 lampC = ${LAMP} * here * up * uNightK; outgoingLight += diffuseColor.rgb * (1. - .5 * metalnessFactor) * lampC * 3.1 * (.26 + 1.05 * pow(max(dot(rN, rL) * .5 + .5, 0.), 2.));
+        outgoingLight += mix(vec3(1.), diffuseColor.rgb, metalnessFactor) * lampC * gloss * 7. * pow(max(dot(rN, rH), 0.), mix(12., 220., gloss)); }`;
+
+/** Add world position, lamp light and an optional surface to a lit material. `form` gives the lamp light a direction, `dim` lets less of it in. */
+export function dress(mat, { cut = false, form = false, dim = 1, key = '', pars = '', albedo = '', rough = '', normal = '', final = '', vertex = '', post = '', vertexPars = '', uniforms = {} } = {}) {
   if (mat.userData.ride) return mat;
   mat.userData.ride = true;
   const before = mat.onBeforeCompile, base = mat.customProgramCacheKey();
-  mat.customProgramCacheKey = () => base + '|ride:' + key + (cut ? '|cut' : '');
+  mat.customProgramCacheKey = () => base + '|ride:' + key + (cut ? '|cut' : '') + (form ? '|form' : '') + (dim < 1 ? '|dim' + dim : '');
   mat.onBeforeCompile = function (sh, r) {
     before.call(this, sh, r);
     Object.assign(sh.uniforms, shared, uniforms);
@@ -124,9 +131,9 @@ export function dress(mat, { cut = false, key = '', pars = '', albedo = '', roug
     put('#include <normal_fragment_maps>', normal);
     // lamp light comes from the baked ground map, faded with height, so every lamp counts everywhere
     f = f.replace('#include <opaque_fragment>', `
-      { vec3 rN = normalize(vRn); vec4 cm = campusAt(vRw.xz + rN.xz * 1.2);
+      ${form ? SHAPED : `{ vec3 rN = normalize(vRn); vec4 cm = campusAt(vRw.xz + rN.xz * 1.2);
         float up = exp(-max(vRw.y - 3.8, 0.) * .42), face = .62 + .38 * abs(rN.y);
-        outgoingLight += diffuseColor.rgb * ${LAMP} * cm.b * up * face * uNightK * 3.1; }
+        outgoingLight += diffuseColor.rgb * ${LAMP} * cm.b * up * face * uNightK * ${(3.1 * dim).toFixed(2)}; }`}
       ${final}
       #include <opaque_fragment>`);
     sh.fragmentShader = f;
@@ -134,6 +141,13 @@ export function dress(mat, { cut = false, key = '', pars = '', albedo = '', roug
   mat.needsUpdate = true;
   return mat;
 }
+
+/** Trains: lamp light with a direction on the paint, and panes that mirror the sky at a slant. */
+export const coach = ({ shell, nose, glass }) => {
+  for (const m of [shell, nose]) dress(m, { key: 'coach', form: true });
+  dress(glass, { key: 'coach-glass', final: `{ vec3 V = normalize(vRw - cameraPosition), n = normalize(vRn); if (dot(n, V) > 0.) n = -n; vec3 R = reflect(V, n); float F = .05 + .95 * pow(1. - max(-dot(V, n), 0.), 5.), a = diffuseColor.a * .72;
+    vec3 sk = min(textureCube(uSky, vec3(R.x, abs(R.y) + .02, R.z), 2.6 * uNightK).rgb, vec3(3.)); outgoingLight = (outgoingLight * a * .35 * (1. - F) + sk * F) / max(a + F * (1. - a), 1e-3); diffuseColor.a = a + F * (1. - a); }` });
+};
 
 const ANGLE = [Math.cos(.4636), Math.sin(.4636)].map((v) => v.toFixed(5));
 /** A ground layer. `layer` is the surface, `span` its size in metres. */
