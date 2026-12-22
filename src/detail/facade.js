@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { unflat, signedArea, pointInPoly, mulberry32, fillPolygon, GeoBuilder } from '../util.js';
+import { unflat, signedArea, pointInPoly, mulberry32, fillPolygon, GeoBuilder, linkWidth } from '../util.js';
 import { Kit, sign } from './kit.js';
 import { grain } from './props.js';
 
@@ -32,7 +32,8 @@ class Mass {
     }
   }
   /** Quad visible from both sides; corners in order around the face. */
-  /** pane: floor height, storey height and a number for the room behind the glass (0 = no room). */
+  /** pane: floor height, storey height and a number for the room behind the glass (0 = no room).
+   * A fraction on that number means a corridor: a tenth of its width in metres. */
   quad(a, b, c, d, n, col, glow = ZERO3, pane = NO_PANE) {
     const gb = this.gb, ex = { glow, pane }, base = gb.n;
     for (const p of [a, b, c, d]) gb.vert(p[0], p[1], p[2], n[0], n[1], n[2], col, ex);
@@ -116,7 +117,7 @@ export function buildFacades(data, ids, clip) {
     const vault = isDC && b.mat === 'glass' && b.roof === 'round';
     const top = vault ? b.mh + Math.max(4.5, height * 0.58) : b.h;
     const nlv = Math.max(1, Math.min(Math.round(b.lv) || 1, Math.round((top - b.mh) / 3.9)));
-    const fh = (top - b.mh) / nlv;
+    const fh = (top - b.mh) / nlv, link = linkWidth(b, B);
     const cWall = C(st.wall), cBand = C(st.band), cMull = C(st.mull), cGlass = C(st.glass), cRoof = C(st.roof), cPod = st.podium ? C(st.podium) : null;
     const tones = st.warm ? WARM : COOL;
     // jitter the wall colour a touch per volume so adjoining parts read apart
@@ -157,7 +158,7 @@ export function buildFacades(data, ids, clip) {
           const a0 = t + pier / 2, a1 = t + bw - pier / 2;
           const ox = mx - nx * 0.14, oz = mz - nz * 0.14;
           const k2 = on ? .29 + rnd() * .81 : 0;
-          if (on && bw>1 && Math.hypot(mx-80,mz+112)<370) {
+          if (on && !link && bw>1 && Math.hypot(mx-80,mz+112)<370) {
             const span=a1-a0, u=(a1+a0)/2;
             const panel=(pos,y,w,h,c)=>W.obox(mx+ux*pos-nx*.06,y,mz+uz*pos-nz*.06,.024,h*.5,w*.5,yaw,c);
             const shade=.1+.52*(.5+.5*Math.sin(bi*357.18+l*8.7+mx));
@@ -166,7 +167,7 @@ export function buildFacades(data, ids, clip) {
             if ((bi+l)%3===0)panel(u+span*.14,y0+.64,span*.24,.66,cMull);
             if ((bi+l)%4===1)panel(u-span*.29,y0+.47,span*.15,.33,cBand);
           }
-          G.quad([ox + ux * a0, y0, oz + uz * a0], [ox + ux * a1, y0, oz + uz * a1], [ox + ux * a1, y1, oz + uz * a1], [ox + ux * a0, y1, oz + uz * a0], [nx, 0, nz], cGlass, on ? [tone[0] * k2 * 1.54, tone[1] * k2 * .91, tone[2] * k2 * .56] : ZERO3, [yb, fh, 1 + i * 7 + k * 3 + l]);
+          G.quad([ox + ux * a0, y0, oz + uz * a0], [ox + ux * a1, y0, oz + uz * a1], [ox + ux * a1, y1, oz + uz * a1], [ox + ux * a0, y1, oz + uz * a0], [nx, 0, nz], cGlass, on ? [tone[0] * k2 * 1.54, tone[1] * k2 * .91, tone[2] * k2 * .56] : ZERO3, [yb, fh, 1 + i * 7 + k * 3 + l + link / 10]);
           // a transom halfway up tall glazing
           if (y1 - y0 > 2.6) W.obox(mx + ux * (t + bw / 2) - nx * 0.1, (y0 + y1) / 2, mz + uz * (t + bw / 2) - nz * 0.1, 0.16, 0.04, bw / 2, yaw, cMull);
         }

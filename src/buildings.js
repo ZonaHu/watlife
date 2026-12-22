@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GeoBuilder, fillPolygon, unflat, signedArea, pointInPoly, mulberry32, parseColour } from './util.js';
+import { GeoBuilder, fillPolygon, unflat, signedArea, pointInPoly, mulberry32, parseColour, linkWidth } from './util.js';
 
 // window styles (must match the shader)
 const S = { ACADEMIC: 0, GLASS: 1, HOME: 2, RETAIL: 3, HEX: 4, SLIT: 5, TOWER: 6, NONE: 7 };
@@ -80,7 +80,8 @@ export function buildBuildings(data, hifi = new Set()) {
     const parapet = Math.min(1.2, height * 0.12);
     const floorH = nlv ? (height - parapet) / nlv : 1;
     const bay = BAY[style];
-    const binfo = [seed, style, LIT[style], floorH];
+    // the fraction of the style number carries the width of a link between buildings (see ride/look.js)
+    const binfo = [seed, style + linkWidth(b, B) / 20, LIT[style], floorH];
 
     const rings = [unflat(b.p), ...b.holes.map(unflat)];
     rings.forEach((ring, ri) => {
