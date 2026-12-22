@@ -34,7 +34,16 @@ async function start(action){
     loading.querySelector('.load-note').textContent=document.documentElement.lang.startsWith('en')?'Campus could not load. Please reload the page.':'校园暂时无法加载，请刷新重试。'
   }
 }
-if (shouldResume()) start()
+// The timetable page needs the map, not the 3D campus.
+if (params.has('timetable')) {
+  gate.classList.add('opening')
+  import('./timetable/index.js').then(m=>m.openTimetable(gate)).catch(err=>{
+    console.error(err)
+    gate.classList.remove('opening')
+    gate.querySelector('.gate-info').textContent=document.documentElement.lang.startsWith('en')?'The timetable could not load. Please reload the page.':'课表暂时打不开，请刷新重试。'
+  })
+}
+else if (shouldResume()) start()
 else {
   let preferred=params.get('lang')
   try { preferred ||= localStorage.getItem('uw-campus-language') } catch {}
