@@ -7,7 +7,7 @@ import { buildPassages, findPassages, passageMap, passageTest } from './passages
 import { clamp, lerp, smooth, unflat } from '../util.js';
 import { localLights } from '../detail/horizon.js';
 import { bakeSurfaces, bakeCampus, bakeHeights, solidGrid } from './bake.js';
-import { shared, buildSky, dress, groundMaterial, wall, facadeGlass, landmarkGlass, massing } from './look.js';
+import { shared, buildSky, dress, coach, groundMaterial, wall, facadeGlass, landmarkGlass, massing } from './look.js';
 import { buildPlants } from './plants.js';
 import { buildRider } from './rider.js';
 import { crowdView } from '../detail/crowd-view.js';
@@ -74,7 +74,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   const { facades, sites } = detail;
   for (const g of [facades.group, facades.top]) { wall(g.children[0].material); facadeGlass(g.children[1].material); }
   for (const root of sites.group.children) { wall(root.children[0].material); landmarkGlass(root.children[2].material); }
-  massing(bld.mesh.material);
+  massing(bld.mesh.material); coach(sim.fleet.mats);
   // The crowd is drawn with large heads so it reads from the air. At eye level, use natural proportions.
   const FIGURE = { key: 'figure', albedo: 'clearView(vRw, .8, 2.8);', post: `{ float hd = pl.y == 5. || pl.x == 3. || pl.x == 6. || pl.z == 8. ? 1. : (pl.y == 0. && pl.z == 0. && pl.x != 0. ? smoothstep(1.34, 1.43, position.y) : 0.);
     transformed = mix(transformed, vec3(0., 1.405, .012) + (transformed - vec3(0., 1.405, .012)) * vec3(.70, .74, .72), hd); transformed.y *= 1.04; }` };
@@ -94,7 +94,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     const near = lights.map((l, i) => [lightAt[i].distanceToSquared(pos), l, lightAt[i]]).sort((a, b) => a[0] - b[0]);
     pool.forEach((p, i) => { const [, l, w] = near[i]; p.position.copy(w); p.color.copy(l.color); p.intensity = l.intensity; p.distance = l.distance; p.decay = l.decay; });
   }
-  const rider = buildRider(scene), trip = onTrip ? buildTrip({ data, scene, solid, rider }) : null;
+  const rider = buildRider(scene, { fine: !tier.low }), trip = onTrip ? buildTrip({ data, scene, solid, rider }) : null;
   localLights(scene);
   scene.traverse((o) => { if (o.isPoints && o.material.size === 7) o.material.size = 1.9; });
   await pause('materials');

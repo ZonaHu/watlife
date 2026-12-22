@@ -80,6 +80,28 @@ export function treeGeometries(distant=false) {
 
 const TAU = Math.PI * 2;
 
+/** Nearest point on a flat [x, z, …] line: distance, direction of the line, and the point. */
+function nearest(x, z, line) {
+  let best = { d: Infinity };
+  for (let i = 0; i + 3 < line.length; i += 2) {
+    const ax = line[i], az = line[i + 1], dx = line[i + 2] - ax, dz = line[i + 3] - az, l = Math.hypot(dx, dz) || 1, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (l * l)));
+    const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+    if (d < best.d) best = { d, x: px, z: pz, dx: dx / l, dz: dz / l };
+  }
+  return best;
+}
+/** The map marks a crossing in the middle of the rails; its signal belongs beside them, off the road, facing whoever is coming. */
+function trackside(p, data, taken) {
+  const rails = data.rails.map((r) => r.p), own = rails.map((r) => nearest(p.x, p.z, r)).reduce((a, b) => (b.d < a.d ? b : a));
+  for (const along of [2.2, -2.2, 4, -4, 6, -6, 8.5, -8.5, 11, -11]) for (const s of [1, -1]) {
+    const nx = -own.dz * s, nz = own.dx * s, x = own.x + nx * 2.7 + own.dx * along, z = own.z + nz * 2.7 + own.dz * along;
+    if (rails.some((r) => nearest(x, z, r).d < 2.5) || taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < 4)) continue;
+    if (data.roads.some((r) => nearest(x, z, r.p).d < (r.w || 6) / 2 + 0.5)) continue;
+    return [x, z, Math.atan2(nx, nz)];
+  }
+  return null;
+}
+
 /** Street furniture at the points OpenStreetMap maps: benches, bins, bike racks, hydrants, signs, crossings. */
 export function buildStreet(data, clip) {
   const group = new THREE.Group();
@@ -127,7 +149,9 @@ export function buildStreet(data, clip) {
     if (p.lv && p.lv !== '0') continue;
     if(finalsPlaza(p.x,p.z))continue;
     if(location.search.includes('alumni') && Math.hypot(p.x-74,p.z+95)<13)continue;
-            kinds[k].at.push([p.x, p.z, rnd() * TAU]);
+    const turn = rnd() * TAU;
+    if (k === 'crossbuck') { const at = trackside(p, data, kinds[k].at); if (at) kinds[k].at.push(at); continue; }
+    kinds[k].at.push([p.x, p.z, turn]);
     if (k === 'phone') phones.push(p);
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, clippingPlanes: clip });
