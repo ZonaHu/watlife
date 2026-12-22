@@ -41,6 +41,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   const groundAt = bakeHeights(renderer, scene, notGround, H);
   const walls = new Set([detail.facades.group, detail.facades.top, bld.mesh, detail.station?.people.mesh, ...['crowns', 'cones', 'trunks'].map((n) => world.group.getObjectByName(n))]), cabs = world.group.children.findIndex((o) => o.userData.horizon === 'cab'); walls.add(world.group.children[cabs - 1]);
   const bumps = bumpMap({ scene, skip: (o) => notGround(o) || walls.has(o) || o.name === 'buildings-proxy', floor: groundAt, H });
+  for (const [x, z] of detail.fountain?.keep || []) bumps.disc(x, z, .15); // nobody rides into the pool
   const heightAt = (x, z) => { const h = groundAt(x, z); return h > .3 && under(x, z).in > 0 ? 0 : h; };
   shared.uPass.value = passageMap(passages, H, tier.low ? 2048 : 4096); scene.add(buildPassages(passages, wallAt));
   await pause('heights'); // and where things stand in the way

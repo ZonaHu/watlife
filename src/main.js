@@ -105,8 +105,9 @@ async function boot() {
     return;
   }
   $('t-snow').checked = params.has('snow');
-  winter.set($('t-snow').checked);
-  $('t-snow').addEventListener('change', e => winter.set(e.target.checked));
+  const snowfall = (on) => { winter.set(on); detail.fountain?.run(!on); };
+  snowfall($('t-snow').checked);
+  $('t-snow').addEventListener('change', e => snowfall(e.target.checked));
 
   // ------------------------------------------------------------ controls
   const controls = new OrbitControls(camera, canvas);
