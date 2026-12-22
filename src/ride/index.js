@@ -14,6 +14,7 @@ import { crowdView } from '../detail/crowd-view.js';
 import { trafficCar, carPaint, parkingView } from './car.js';
 import { buildTrip } from './trip.js';
 import { bumpMap, crowdAside, trainPush } from './bumps.js';
+import { along } from './steer.js';
 
 const t = (zh, en) => (EN ? en : zh);
 const STOPS = [['dc', 'DC', 'Davis Centre'], ['mc', 'MC', t('数学楼', 'Math & Computer')], ['dp', 'LIB', 'Dana Porter'], ['qnc', 'QNC', t('量子纳米中心', 'Quantum-Nano')], ['e7', 'PSE', 'E7'], ['slc', 'SLC', 'SLC'], ['pac', 'PAC', 'PAC'], ['v1', 'V1', 'V1'], ['rch', 'RCH', 'RCH'], ['stc', 'STC', t('理科教学楼', 'Science Teaching')], ['hh', 'HH', t('文科楼', 'Hagey Hall')], ['rev', 'REV', 'REV'], ['opt', 'OPT', t('视光学院', 'Optometry')], ['uwp', 'UWP', 'UWP']];
@@ -230,7 +231,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
 
   // ---- frame
   const eye = new THREE.Vector3(), look = new THREE.Vector3(), camAt = new THREE.Vector3();
-  let bump = 0, snap = true, stuck = 0; const noseAt = new THREE.Vector3();
+  let bump = 0, snap = true, stuck = 0, slip = 0; const noseAt = new THREE.Vector3();
   function follow(dt) {
     trip.step(dt); const to = trip.place(at2), k = Math.min(1, dt * 14); pos.x = to.x; pos.z = to.z; speed = trip.speed;
     let d = to.yaw - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * (trip.mode === 'car' ? 1 : k); turn = trip.mode === 'car' ? clamp((trip.way.heading(trip.part * trip.way.length + 2, 2) - to.yaw + 9.4248) % 6.2832 - 3.1416, -.6, .6) : 0;
@@ -252,21 +253,23 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     } else {
       turn = 0; const m = Math.min(1, Math.hypot(f, s)), want = m * (run ? 5.2 : 1.9); speed += clamp(want - speed, -dt * 12, dt * 9);
       if (idle < 9 && lookYaw) { yaw += lookYaw; lookYaw = 0; }
-      if (m > .05) { let d = yaw + Math.atan2(-s, f) - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * Math.min(1, dt * 11); }
+      if (m > .05) { let d = yaw + Math.atan2(-s, f) - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * Math.min(1, dt * (slip > 0 && Math.abs(d) < 1.2 ? 2.5 : 11)); }
       vx = Math.sin(heading) * speed; vz = Math.cos(heading) * speed;
     }
     // the front wheel reaches further than the rider: it must have room too
     const nose = (x, z, h) => { if (!riding || speed < 0) return false; const a = x + Math.sin(h) * .8, b = z + Math.cos(h) * .8; return !!solid(a, b) || bumps.near(a, b, .16) || aside.at(a, b, .1, noseAt); };
     const stop = (x, z, h) => hit(x, z, pos.y) || aside.at(x, z, .26, pos) || nose(x, z, h);
-    const n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / .22)); stuck = Math.max(0, stuck - dt);
+    const n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / .22)); stuck = Math.max(0, stuck - dt); slip = Math.max(0, slip - dt);
+    if (riding && s && !f && Math.abs(speed) < .3 && stop(pos.x + Math.sin(heading) * .1, pos.z + Math.cos(heading) * .1, heading)) stuck = .3; // nose against something: left and right turn you on the spot
     for (let i = 0; i < n; i++) {
       const d = speed * dt / n, sn = Math.sin(heading), cs = Math.cos(heading), x = pos.x + sn * d, z = pos.z + cs * d; noseAt.set(pos.x + sn * .8, 0, pos.z + cs * .8);
       if (!stop(x, z, heading)) { pos.x = x; pos.z = z; }
       else if (hit(pos.x, pos.z, pos.y)) { pos.x = x; pos.z = z; } // put down inside something: let them out
       else {
         // steer along whatever is in the way, if a small turn is enough
-        let by = 0; if (speed > .3) for (const a of [.15, .3, .5, .75, 1]) { const ok = (s) => { const h = heading + a * s; for (const q of [.35, .8]) if (stop(pos.x + Math.sin(h) * q, pos.z + Math.cos(h) * q, h)) return false; return true; }, l = ok(1), r = ok(-1); if (l || r) { by = l && r ? (turn > 0 ? -a : a) : l ? a : -a; break; } }
-        if (by) { heading += clamp(by, -4.5 * dt / n, 4.5 * dt / n); speed *= 1 - .9 * dt / n; const h = heading, q = speed * dt / n * .6, a = pos.x + Math.sin(h) * q, b = pos.z + Math.cos(h) * q; if (!hit(a, b, pos.y) && !aside.at(a, b, .26, pos) && !stop(a, b, h)) { pos.x = a; pos.z = b; } else speed *= Math.max(0, 1 - 9 * dt / n); }
+        const dir = speed < 0 ? -1 : 1; let by = 0;
+        if (Math.abs(speed) > .3 || f || (!riding && s)) by = along(-turn * dir, (a) => { const h = heading + a; for (const q of [.1, .35, .8]) if (stop(pos.x + Math.sin(h) * q * dir, pos.z + Math.cos(h) * q * dir, h)) return false; return true; });
+        if (by) { slip = .2; heading += clamp(by, -4.5 * dt / n, 4.5 * dt / n); speed *= 1 - .9 * dt / n; const h = heading, q = speed * dt / n * .6, a = pos.x + Math.sin(h) * q, b = pos.z + Math.cos(h) * q; if (!hit(a, b, pos.y) && !aside.at(a, b, .26, pos) && !stop(a, b, h)) { pos.x = a; pos.z = b; } else speed *= Math.max(0, 1 - 9 * dt / n); }
         else { speed *= .2; stuck = .3; break; }
       }
       const h = floorAt(pos.x, pos.z, pos.y); pos.y += (h - pos.y) * Math.min(1, .16);
