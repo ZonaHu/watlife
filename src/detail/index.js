@@ -9,6 +9,7 @@ import { buildFacades } from './facade.js';
 import { buildStreet } from './props.js';
 import { buildDcInside } from './dcinside.js';
 import { buildTerminal } from './terminal.js';
+import { buildFountain } from './fountain.js';
 
 // The close-up area: the ION stop, the Davis Centre and the engineering buildings around them.
 export const ZONE = { x: 250, z: -265, r: 215 };
@@ -32,6 +33,7 @@ export function buildDetail(data, world, scene, sim, clip, ids) {
   scene.add(facades.group);
   const pinkTie=mathFront(scene,clip);
   const yards=grounds(scene,clip);
+  const fountain = buildFountain(data, scene, sim, clip);
   const street = buildStreet(data, clip);
   scene.add(street.group);
   const station = buildStation(data, sim, clip);
@@ -63,7 +65,7 @@ export function buildDetail(data, world, scene, sim, clip, ids) {
   }
   slice.constant=185-origin;
   return {
-    snowSurfaces:[pinkTie,...yards.snowSurfaces],release:yards.release,tracks, station, facades, street, inside, terminal,sites,
+    snowSurfaces:[pinkTie,...yards.snowSurfaces],fountain,release:yards.release,tracks, station, facades, street, inside, terminal,sites,
     /** Lift the roof and upper floors off the Davis Centre. */
     setCut(on) { this.setLift(on ? 1 : 0); },
     /** 0 = roof on, 1 = roof gone; in between it rises out of the way. */
@@ -73,6 +75,7 @@ export function buildDetail(data, world, scene, sim, clip, ids) {
       if (station) station.setNight(n);
       facades.setNight(n);sites.setNight(n);yards.night(n);pinkTie.userData.light(n);
       street.setNight(n);
+      fountain?.setNight(n);
       if (inside) inside.setNight(n);
       if (terminal) terminal.setNight(n);
     },

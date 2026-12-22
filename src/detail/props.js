@@ -1,4 +1,5 @@
 import {finalsPlaza} from './grounds.js';
+import { byFountain } from './fountain.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit } from './kit.js';
@@ -150,6 +151,7 @@ export function buildStreet(data, clip) {
     if(finalsPlaza(p.x,p.z))continue;
     if(location.search.includes('alumni') && Math.hypot(p.x-74,p.z+95)<13)continue;
     const turn = rnd() * TAU;
+    if (byFountain(p, data)) continue; // drawn with the fountain
     if (k === 'crossbuck') { const at = trackside(p, data, kinds[k].at); if (at) kinds[k].at.push(at); continue; }
     kinds[k].at.push([p.x, p.z, turn]);
     if (k === 'phone') phones.push(p);

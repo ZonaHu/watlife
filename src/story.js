@@ -133,7 +133,7 @@ export function startStory({ data, scene, sim, camera, renderer, env, detail, ap
   sim.step(10);
   reset();
   resize();
-  winter.set(true);
+  winter.set(true); detail.fountain?.run(false);
   env.sun.shadow.mapSize.set(2048, 2048);
   function frame(t) {
     const i = cuts.findLastIndex(c => c <= Math.min(t, cuts.at(-1) - 0.001));
