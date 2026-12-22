@@ -13,6 +13,7 @@ import { buildRider } from './rider.js';
 import { crowdView } from '../detail/crowd-view.js';
 import { trafficCar, carPaint, parkingView } from './car.js';
 import { buildTrip } from './trip.js';
+import { bumpMap, crowdAside, trainPush } from './bumps.js';
 
 const t = (zh, en) => (EN ? en : zh);
 const STOPS = [['dc', 'DC', 'Davis Centre'], ['mc', 'MC', t('数学楼', 'Math & Computer')], ['dp', 'LIB', 'Dana Porter'], ['qnc', 'QNC', t('量子纳米中心', 'Quantum-Nano')], ['e7', 'PSE', 'E7'], ['slc', 'SLC', 'SLC'], ['pac', 'PAC', 'PAC'], ['v1', 'V1', 'V1'], ['rch', 'RCH', 'RCH'], ['stc', 'STC', t('理科教学楼', 'Science Teaching')], ['hh', 'HH', t('文科楼', 'Hagey Hall')], ['rev', 'REV', 'REV'], ['opt', 'OPT', t('视光学院', 'Optometry')], ['uwp', 'UWP', 'UWP']];
@@ -36,10 +37,13 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   // ---- what can be hit, and how high the ground is
   scene.updateMatrixWorld(true);
   const wallAt = solidGrid(data), passages = findPassages(data, wallAt), under = passageTest(passages), solid = (x, z) => { const b = wallAt(x, z); return b && under(x, z).in > 0 ? null : b; }, flats = world.group.children.filter((m) => m.isMesh && !m.isInstancedMesh && m.renderOrder <= -88 && m.renderOrder >= -100);
-  const groundAt = bakeHeights(renderer, scene, (o) => o === sim.group || o === detail.inside?.group || flats.includes(o) || (o.material?.transparent && !o.isInstancedMesh), H);
+  const notGround = (o) => o === sim.group || o === detail.inside?.group || flats.includes(o) || (o.material?.transparent && !o.isInstancedMesh);
+  const groundAt = bakeHeights(renderer, scene, notGround, H);
+  const walls = new Set([detail.facades.group, detail.facades.top, bld.mesh, detail.station?.people.mesh, ...['crowns', 'cones', 'trunks'].map((n) => world.group.getObjectByName(n))]), cabs = world.group.children.findIndex((o) => o.userData.horizon === 'cab'); walls.add(world.group.children[cabs - 1]);
+  const bumps = bumpMap({ scene, skip: (o) => notGround(o) || walls.has(o) || o.name === 'buildings-proxy', floor: groundAt, H });
   const heightAt = (x, z) => { const h = groundAt(x, z); return h > .3 && under(x, z).in > 0 ? 0 : h; };
   shared.uPass.value = passageMap(passages, H, tier.low ? 2048 : 4096); scene.add(buildPassages(passages, wallAt));
-  await pause('heights');
+  await pause('heights'); // and where things stand in the way
 
   // ---- surfaces
   const tex = bakeSurfaces(renderer, tier.low ? 512 : 1024);
@@ -48,6 +52,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   scene.traverse((o) => { for (const l of o.userData.leaves || []) blobs.push({ at: l.at.clone().applyMatrix4(o.matrixWorld), r: l.r, hex: l.hex }); });
   const sky = buildSky(renderer); scene.background = null; scene.add(sky.dome);
   const plants = buildPlants({ scene, world, data, renderer, tier, blobs });
+  for (const q of plants.trees) bumps.disc(q.x, q.z, clamp(.27 * q.s, .15, .5));
   const bulbs = world.group.children.find((o) => o.isInstancedMesh && o.geometry.type === 'CylinderGeometry' && o.material.type === 'MeshBasicMaterial'), lampSpots = [], m4 = new THREE.Matrix4();
   for (let i = 0; i < bulbs.count; i++) { bulbs.getMatrixAt(i, m4); lampSpots.push([m4.elements[12], m4.elements[14]]); }
   shared.uMap.value = bakeCampus(renderer, { data, world, trees: plants.trees, lamps: lampSpots, size: tier.low ? 2048 : 4096 });
@@ -94,7 +99,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     const near = lights.map((l, i) => [lightAt[i].distanceToSquared(pos), l, lightAt[i]]).sort((a, b) => a[0] - b[0]);
     pool.forEach((p, i) => { const [, l, w] = near[i]; p.position.copy(w); p.color.copy(l.color); p.intensity = l.intensity; p.distance = l.distance; p.decay = l.decay; });
   }
-  const rider = buildRider(scene, { fine: !tier.low }), trip = onTrip ? buildTrip({ data, scene, solid, rider }) : null;
+  const rider = buildRider(scene, { fine: !tier.low }), trip = onTrip ? buildTrip({ data, scene, solid, block: (x, z) => bumps.near(x, z, .1), rider }) : null;
   localLights(scene);
   scene.traverse((o) => { if (o.isPoints && o.material.size === 7) o.material.size = 1.9; });
   await pause('materials');
@@ -139,7 +144,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   const hit = (x, z, y) => {
     if (Math.abs(x) > H - 8 || Math.abs(z) > H - 8) return true;
     for (const [a, b] of [[0, 0], [.36, 0], [-.36, 0], [0, .36], [0, -.36]]) if (solid(x + a, z + b) || heightAt(x + a, z + b) > y + .62) return true;
-    return false;
+    return bumps.near(x, z, .3);
   };
   const floorAt = (x, z, y) => { let s = 0, n = 0; for (const [a, b] of [[0, 0], [.4, 0], [-.4, 0], [0, .4], [0, -.4]]) { const h = heightAt(x + a, z + b); if (h < y + .62) { s += h; n++; } } return n ? s / n : y; };
   const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], k = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(a[0] + dx * k - x, a[1] + dz * k - z); };
@@ -224,7 +229,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
 
   // ---- frame
   const eye = new THREE.Vector3(), look = new THREE.Vector3(), camAt = new THREE.Vector3();
-  let bump = 0, snap = true;
+  let bump = 0, snap = true, stuck = 0; const noseAt = new THREE.Vector3();
   function follow(dt) {
     trip.step(dt); const to = trip.place(at2), k = Math.min(1, dt * 14); pos.x = to.x; pos.z = to.z; speed = trip.speed;
     let d = to.yaw - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * (trip.mode === 'car' ? 1 : k); turn = trip.mode === 'car' ? clamp((trip.way.heading(trip.part * trip.way.length + 2, 2) - to.yaw + 9.4248) % 6.2832 - 3.1416, -.6, .6) : 0;
@@ -241,7 +246,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     if (riding) {
       const top = run ? 11 : 6.8, want = f > 0 ? f * top : f < 0 ? (speed > .4 ? 0 : -1.4) : 0;
       speed += clamp(want - speed, -dt * (f < 0 ? 11 : 2.2), dt * (3.4 + (speed < 3 ? 2 : 0)));
-      turn += (s - turn) * Math.min(1, dt * 7); heading -= turn * dt * (speed < 0 ? -1 : 1) * Math.min(1, Math.abs(speed) / 1.6 + (f ? .25 : 0)) * lerp(1.75, .95, clamp(speed / 11, 0, 1));
+      turn += (s - turn) * Math.min(1, dt * 7); heading -= turn * dt * (speed < 0 ? -1 : 1) * Math.min(1, Math.abs(speed) / 1.6 + (stuck ? .6 : f ? .25 : 0)) * lerp(1.75, .95, clamp(speed / 11, 0, 1));
       vx = Math.sin(heading) * speed; vz = Math.cos(heading) * speed; yaw += (heading - yaw) * Math.min(1, dt * 4.2);
     } else {
       turn = 0; const m = Math.min(1, Math.hypot(f, s)), want = m * (run ? 5.2 : 1.9); speed += clamp(want - speed, -dt * 12, dt * 9);
@@ -249,12 +254,20 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
       if (m > .05) { let d = yaw + Math.atan2(-s, f) - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * Math.min(1, dt * 11); }
       vx = Math.sin(heading) * speed; vz = Math.cos(heading) * speed;
     }
-    const n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / .22));
+    // the front wheel reaches further than the rider: it must have room too
+    const nose = (x, z, h) => { if (!riding || speed < 0) return false; const a = x + Math.sin(h) * .8, b = z + Math.cos(h) * .8; return !!solid(a, b) || bumps.near(a, b, .16) || aside.at(a, b, .1, noseAt); };
+    const stop = (x, z, h) => hit(x, z, pos.y) || aside.at(x, z, .26, pos) || nose(x, z, h);
+    const n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / .22)); stuck = Math.max(0, stuck - dt);
     for (let i = 0; i < n; i++) {
-      const x = pos.x + vx * dt / n, z = pos.z + vz * dt / n;
-      if (!hit(x, z, pos.y)) { pos.x = x; pos.z = z; }
-      else if (!hit(x, pos.z, pos.y)) { pos.x = x; speed *= .93; } else if (!hit(pos.x, z, pos.y)) { pos.z = z; speed *= .93; }
-      else if (hit(pos.x, pos.z, pos.y)) { pos.x = x; pos.z = z; } else { speed *= .2; break; }
+      const d = speed * dt / n, sn = Math.sin(heading), cs = Math.cos(heading), x = pos.x + sn * d, z = pos.z + cs * d; noseAt.set(pos.x + sn * .8, 0, pos.z + cs * .8);
+      if (!stop(x, z, heading)) { pos.x = x; pos.z = z; }
+      else if (hit(pos.x, pos.z, pos.y)) { pos.x = x; pos.z = z; } // put down inside something: let them out
+      else {
+        // steer along whatever is in the way, if a small turn is enough
+        let by = 0; if (speed > .3) for (const a of [.15, .3, .5, .75, 1]) { const ok = (s) => { const h = heading + a * s; for (const q of [.35, .8]) if (stop(pos.x + Math.sin(h) * q, pos.z + Math.cos(h) * q, h)) return false; return true; }, l = ok(1), r = ok(-1); if (l || r) { by = l && r ? (turn > 0 ? -a : a) : l ? a : -a; break; } }
+        if (by) { heading += clamp(by, -4.5 * dt / n, 4.5 * dt / n); speed *= 1 - .9 * dt / n; const h = heading, q = speed * dt / n * .6, a = pos.x + Math.sin(h) * q, b = pos.z + Math.cos(h) * q; if (!hit(a, b, pos.y) && !aside.at(a, b, .26, pos) && !stop(a, b, h)) { pos.x = a; pos.z = b; } else speed *= Math.max(0, 1 - 9 * dt / n); }
+        else { speed *= .2; stuck = .3; break; }
+      }
       const h = floorAt(pos.x, pos.z, pos.y); pos.y += (h - pos.y) * Math.min(1, .16);
     }
     if (Math.abs(speed) < .1) pos.y += (floorAt(pos.x, pos.z, pos.y) - pos.y) * Math.min(1, dt * 8);
@@ -285,6 +298,8 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   const size = () => { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; env.resize(innerWidth, innerHeight, dpr); snap = true; };
   addEventListener('resize', size); size();
   sim.setWalkerCount(tier.low ? 350 : 900);
+  const standable = (x, z, x0, z0) => !wallAt(x, z) && Math.abs(heightAt(x, z) - heightAt(x0, z0)) < .12;
+  const aside = crowdAside([sim.people, detail.station?.people, { mesh: sim.gooseMesh }].filter(Boolean), standable);
   function frame(dt) {
     shared.uClock.value += dt; tod += clamp(todTo - tod, -dt * .55, dt * .55);
     step(dt); aim(dt); for (const draw of crowds) draw(camera); plants.frame(pos.x, pos.z); parking(pos.x, pos.z); setLight();
@@ -293,7 +308,7 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
   }
   // the main game opens this page in a frame and tells it who to follow
   const show = (job) => { trip.begin(job); first = trip.first; tod = todTo = job.tod ?? tod; trip.onJump(); api.hold = false; };
-  const api = (window.__ride = { trip, show, hide() { trip.end(); api.hold = true; }, THREE, spotFor, ready: false, marks, pos, spots, goTo, act, shared, rider, scene, camera, renderer, sun, key, frame, get dpr() { return dpr; }, get speed() { return speed; }, hit, heightAt, passages, solid,
+  const api = (window.__ride = { trip, show, hide() { trip.end(); api.hold = true; }, THREE, spotFor, ready: false, marks, pos, spots, goTo, act, shared, rider, scene, camera, renderer, sun, key, frame, get dpr() { return dpr; }, get speed() { return speed; }, hit, bumps, aside, heightAt, passages, solid,
     set(o) { if ('tod' in o) { tod = todTo = o.tod; } if ('x' in o) { pos.x = o.x; pos.z = o.z; } if ('yaw' in o) yaw = heading = o.yaw; if ('first' in o) first = o.first; if ('riding' in o) riding = o.riding; if ('pitch' in o) lookPitch = o.pitch; if ('look' in o) lookYaw = o.look; idle = 0; snap = true; sync(); } });
   sim.step(20); sim.update();
   // cars that would drive through you are left out while they pass
@@ -302,20 +317,14 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     const reach = trip?.on && trip.mode === 'car' ? 6.2 : 2.6;
     roadSets.forEach((set, k) => { const m = set[0].instanceMatrix.array; for (let i = 0; i < set[0].count; i++) if (Math.hypot(m[i * 16 + 12] - pos.x, m[i * 16 + 14] - pos.z) < reach + k * 4) { for (const o of set) o.setMatrixAt(i, gone); sim.pools.setMatrixAt(i + k * sim.cars.length, gone); } });
   }
-  // people step aside for the rider
-  const spotsOf = sim.people.mesh.instanceMatrix.array;
-  function makeWay() {
-    const wide = trip?.on && trip.mode === 'car' ? 2.6 : trip ? 1 : 1.5;
-    for (let i = 0; i < sim.people.mesh.count; i++) {
-      // on a trip, also keep the space between you and the camera clear
-      let dx = spotsOf[i * 16 + 12] - pos.x, dz = spotsOf[i * 16 + 14] - pos.z; if (trip) { const cx = camera.position.x - pos.x, cz = camera.position.z - pos.z, l = clamp((dx * cx + dz * cz) / (cx * cx + cz * cz || 1), 0, 1); dx -= cx * l; dz -= cz * l; }
-      const d = Math.hypot(dx, dz);
-      if (d > wide) continue;
-      const side = Math.sign(dx * Math.cos(heading) - dz * Math.sin(heading)) || 1, k = wide - d;
-      spotsOf[i * 16 + 12] += Math.cos(heading) * side * k; spotsOf[i * 16 + 14] -= Math.sin(heading) * side * k;
-    }
+  // people step aside, trains push you off the track
+  const push = trainPush(sim.trains), shove = { x: 0, z: 0 };
+  function makeWay(dt) {
+    const car = trip?.on && trip.mode === 'car', sn = Math.sin(heading), cs = Math.cos(heading);
+    if (!trip && push(riding ? [pos.x, pos.z, pos.x + sn * .8, pos.z + cs * .8, pos.x - sn * .8, pos.z - cs * .8] : [pos.x, pos.z], shove)) { pos.x += shove.x; pos.z += shove.z; speed *= .6; }
+    if (!trip || trip.on) aside.step({ x: pos.x, y: pos.y, z: pos.z, heading, speed, wide: car ? 2.4 : trip ? .95 : 1.15, back: first ? .8 : camD + .6, dt: dt * (trip?.on ? trip.rate : 1) });
   }
-  const advance = api.advance = (dt) => { if (dt > 0) sim.step(dt * (trip?.on ? trip.rate : 1)); sim.update(); makeWay(); clearRoad(); frame(dt); };
+  const advance = api.advance = (dt) => { if (dt > 0) sim.step(dt * (trip?.on ? trip.rate : 1)); sim.update(); makeWay(dt); clearRoad(); frame(dt); };
   let last = null, slow = 0;
   const loop = (now) => {
     requestAnimationFrame(loop); if (api.hold) return;

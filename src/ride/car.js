@@ -2,7 +2,9 @@
 // so the edges stay sharp up close and the mesh stays light enough for all the traffic. No real make or badge.
 import * as THREE from 'three';
 import { mergeGeometries, RoundedBoxGeometry } from './solids.js';
-import { dress } from './look.js';
+import { dress, shared } from './look.js';
+import { buildCabin, mirrorGlass, EYE } from './cabin.js';
+import { buildGuide } from './guide.js';
 
 const AXLES = [1.40, -1.36], TRACK = .80, WHEEL = .335, ARCH = .385;
 /** Smooth curve through [z, value] pairs. */
@@ -64,7 +66,7 @@ export function carPaint({ own = false } = {}) {
         float onSide = soft(.0, X - (halfW - .075));
         float win = band(.975, roof - .075, Y) * band(-1.28 + (Y - .97) * .55, .74 - (Y - .97) * 1.02, Z) * onSide * (1. - line(-.30, .028, Z)) * (1. - line(-1.06, .012, Z));
         float screen = (1. - soft(.0, X - (halfW - .085))) * (band(.40, 1.14, Z) + band(-1.82, -1.10, Z));
-        cGlass = max(win, screen); float rim = band(.955, roof - .055, Y) * band(-1.33 + (Y - .97) * .55, .79 - (Y - .97) * 1.02, Z) * onSide;
+        cGlass = max(win, screen); ${own ? 'cGlass = max(cGlass, step(1.30, Y) * (1. - soft(1., pow(X / .46, 8.) + pow(abs(Z + .36) / .60, 8.))));' : ''} float rim = band(.955, roof - .055, Y) * band(-1.33 + (Y - .97) * .55, .79 - (Y - .97) * 1.02, Z) * onSide;
         cDark = max(0., rim - cGlass);
         float third = band(-1.225, -1.195, Z) * (1. - soft(.17, X)); cTail = third * step(.5, uBrake); cGlass *= 1. - cTail; // high brake lamp
         float wiper = line(.0, .004, (Y - .985) - (vC.x + .02) * .10) * band(-.30, .26, vC.x) * step(Z, -1.); cDark = max(cDark, wiper);
@@ -138,58 +140,42 @@ export function parkingView(group, body, cab, wheelMat, low) {
 }
 
 /** The car of the street view: turning wheels, brake lamps, and a dashboard for the view from the driver's seat. */
-export function buildCar(scene, hex = '#93a5ae') {
+export function buildCar(scene, data, hex = '#93a5ae') {
   const root = new THREE.Group(), tilt = new THREE.Group(), cabin = new THREE.Group(); root.name = 'own-car'; root.add(tilt); scene.add(root); tilt.add(cabin);
   const paint = carPaint({ own: true }); paint.color.set(hex); let live = null;
   const before = paint.onBeforeCompile; paint.onBeforeCompile = function (sh, r) { before.call(this, sh, r); live = sh.uniforms; };
   const mat = (color, rough, metal = 0, extra = {}) => dress(new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra }), { key: 'plain', dim: .30 });
   const body = new THREE.Mesh(shell(56), paint); body.castShadow = body.receiveShadow = true; tilt.add(body);
-  const alloy = mat('#ffffff', .38, .55, { vertexColors: true }), black = mat('#15171a', .72), grain = mat('#22252a', .88), chrome = mat('#b9bfc6', .22, .9);
+  const alloy = mat('#ffffff', .38, .55, { vertexColors: true }), black = mat('#15171a', .72);
   const wheel = wheelParts(), wheels = AXLES.flatMap((z) => [-1, 1].map((s) => { const hub = new THREE.Group(), w = new THREE.Mesh(wheel, alloy); hub.position.set(s * TRACK, WHEEL, z); w.castShadow = true; hub.add(w); root.add(hub); return { hub, w, front: z > 0 }; }));
   const add = (g, m, x, y, z, rx = 0, ry = 0, rz = 0, to = cabin) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); to.add(o); return o; };
   const box = (w, h, d, r = .02) => new RoundedBoxGeometry(w, h, d, 3, r);
   const coat = dress(new THREE.MeshStandardMaterial({ color: hex, roughness: .26, metalness: .25 }), { key: 'plain', form: true });
+  const caps = {};
   for (const s of [-1, 1]) {
     const cap = new THREE.SphereGeometry(1, 26, 18); { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = (Math.abs(x) ** 3 + Math.abs(y) ** 3 + Math.abs(z) ** 3) ** (-1 / 3); p.setXYZ(i, x * q * .108, y * q * .066 * (1 - .10 * x * s), Math.max(-.034, z * q * .068)); } cap.computeVertexNormals(); }
-    add(cap, coat, s * .995, 1.005, .60, 0, s * -.12, 0, tilt).castShadow = true; add(new RoundedBoxGeometry(.182, .100, .004, 3, .002), chrome, s * .990, 1.005, .5615, 0, s * -.12, 0, tilt); add(box(.10, .024, .045, .010), black, s * .885, .955, .615, 0, 0, s * .35, tilt);
+    caps[s] = add(cap, coat, s * .995, 1.005, .60, 0, 0, 0, tilt); caps[s].castShadow = true; add(box(.10, .024, .045, .010), black, s * .885, .955, .615, 0, 0, s * .35, tilt);
     for (const z of [-.80, .06]) add(box(.016, .026, .165, .008), coat, s * .898, .790, z - .02, 0, 0, 0, tilt); // door handles
   }
   add(new THREE.CapsuleGeometry(.018, .10, 4, 12).scale(.8, 1, 1.4).rotateX(-1.12), coat, 0, 1.388, -1.06, 0, 0, 0, tilt); for (const x of [-.36, -.12, .12, .36]) add(box(.012, .07, .08, .004), black, x, .385, -2.222, 0, 0, 0, tilt); // roof aerial, rear diffuser
   { const c = document.createElement('canvas'); c.width = 512; c.height = 184; const g = c.getContext('2d'); g.fillStyle = '#eef0f1'; g.fillRect(0, 0, 512, 184); g.strokeStyle = '#27466f'; g.lineWidth = 7; g.strokeRect(9, 9, 494, 166); g.fillStyle = '#1d3f73'; g.font = '700 104px "DIN Alternate", "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WATLIFE', 256, 98, 440); // a plate that belongs to nobody
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const plate = dress(new THREE.MeshStandardMaterial({ map, roughness: .5, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .10 }), { key: 'plain', form: true }); add(box(.352, .134, .012, .004), black, 0, .62, -2.268, 0, 0, 0, tilt); add(new THREE.PlaneGeometry(.33, .118), plate, 0, .62, -2.2755, 0, Math.PI, 0, tilt); }
-  // inside: dashboard, screen, steering wheel, pillars, mirror, door tops
-  add(box(1.62, .24, .56, .09), grain, 0, .845, .80); add(box(1.60, .30, .30, .06), black, 0, .66, .74); add(box(.40, .085, .20, .04), black, .36, .992, .72); add(box(1.30, .012, .02, .005), chrome, 0, .90, .522); for (const x of [-.62, -.12, .12, .62]) add(box(.15, .055, .02, .01), black, x, .855, .525);
-  // the screen shows the way there, the dial shows the speed
-  const screen = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return { g, w, h, map, m: new THREE.MeshBasicMaterial({ map }) }; };
-  const nav = screen(512, 278), gauge = screen(512, 98), glow = nav.m, dial = gauge.m;
-  add(box(.29, .165, .014, .006), black, 0, 1.0, .575, .16); add(new THREE.PlaneGeometry(.272, .148), glow, 0, 1.0, .566, -.16, Math.PI); add(new THREE.PlaneGeometry(.27, .052), dial, .36, .996, .617, 0, Math.PI);
-  const steer = new THREE.Group(); steer.position.set(.36, .925, .42); steer.rotation.x = -1.18 + Math.PI / 2; const rim = new THREE.Group(); steer.add(rim); cabin.add(steer);
-  add(new THREE.TorusGeometry(.182, .0155, 12, 48), black, 0, 0, 0, 0, 0, 0, rim); add(box(.13, .085, .03, .014), grain, 0, -.005, .012, 0, 0, 0, rim); add(new THREE.TorusGeometry(.182, .0162, 10, 12, .5).rotateZ(-.25), grain, 0, 0, 0, 0, 0, 0, rim); add(new THREE.TorusGeometry(.182, .0162, 10, 12, .5).rotateZ(Math.PI - .25), grain, 0, 0, 0, 0, 0, 0, rim); for (const x of [-1, 1]) { add(box(.036, .034, .008, .004), black, x * .096, 0, -.004, 0, 0, 0, rim); for (const y of [-.008, .008]) add(box(.020, .003, .002, .001), chrome, x * .096, y, -.009, 0, 0, 0, rim); } for (const a of [0, Math.PI, -Math.PI / 2]) add(box(.12, .03, .016, .006), grain, Math.cos(a) * .115, Math.sin(a) * .115, .006, 0, 0, a, rim);
-  const bar = (a, b, r, m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), o = add(new THREE.CapsuleGeometry(r, d.length(), 4, 10), m, 0, 0, 0); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
-  for (const s of [-1, 1]) { bar([s * .745, .95, 1.0], [s * .60, 1.355, .36], .024, grain); bar([s * .60, 1.36, .36], [s * .60, 1.385, -.5], .032, grain); add(box(.09, .11, 1.9, .03), grain, s * .815, .925, -.05); add(box(.06, .62, 1.9, .02), black, s * .845, .60, -.05); add(box(.07, .055, .62, .02), grain, s * .775, .74, .12); }
-  add(box(1.6, .04, 2.2, .01), black, 0, .24, -.1);
-  bar([-.6, 1.392, .33], [.6, 1.392, .33], .018, grain); add(box(1.24, .02, 1.34, .008), mat('#6d6f73', .97), 0, 1.412, -.33); for (const x of [-.36, .36]) add(box(.40, .012, .17, .006), mat('#7b7d81', .97), x, 1.392, .235, -.16); { const glowLine = new THREE.MeshBasicMaterial({ color: new THREE.Color(.10, .30, .42) }); add(box(1.30, .004, .004, .001), glowLine, 0, .888, .5165); for (const s of [-1, 1]) add(box(.004, .004, 1.1, .001), glowLine, s * .770, .868, .02); } for (const x of [-.70, -.13, .13, .70]) for (let i = 0; i < 4; i++) add(box(.115, .0035, .010, .001), chrome, x, .840 + i * .0125, .514); add(box(.21, .054, .022, .01), black, 0, 1.335, .37, .1); add(new THREE.PlaneGeometry(.195, .042), chrome, 0, 1.333, .357, -.1, Math.PI);
+  const inner = { ...shared, uRot: { value: new THREE.Matrix3() }, uAt: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Color('#bfe3ff') }, uStrip: { value: 0 } }, room = buildCabin(cabin, inner), draw = buildGuide(data, room.nav, room.gauge);
+  for (const s of [-1, 1]) { const m = room.aimAt(new THREE.Mesh(room.plate(.186, .102, 4), mirrorGlass(inner, true)), new THREE.Vector3(s * .995, 1.005, .60), EYE, new THREE.Vector3(s * 2.0, 1.0, -14)); caps[s].quaternion.copy(m.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(THREE.Object3D.DEFAULT_UP, Math.PI)); m.translateZ(.0352); tilt.add(m); }
   const under = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.4).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 q; void main(){ q = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 q; void main(){ vec2 d = max(abs(q) - vec2(.62, 1.95), 0.); float a = 1. - smoothstep(0., .72, length(d)); gl_FragColor = vec4(0., 0., 0., .72 * a * a); }' }));
   under.position.y = .03; under.renderOrder = 3; root.add(under); cabin.visible = false; root.visible = false;
   let turnNow = 0, roll = 0, was = 0;
   return {
-    root, seat: new THREE.Vector3(.36, 1.155, -.20), length: 4.54,
+    root, seat: EYE, length: 4.54,
     /** Draw the route `line` with the car `at` metres along it, heading up. */
-    guide({ line, at, step, yaw, left, kmh, name }) {
-      const { g, w, h } = nav, i = Math.min(line.length - 1, Math.round(at / step)), [cx, cz] = line[i], k = 1.15;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#16222f'; g.fillRect(0, 0, w, h); g.translate(w * .5, h * .70); g.rotate(yaw); g.scale(-k, -k); g.rotate(0);
-      g.lineJoin = g.lineCap = 'round'; const stroke = (a, b, c, width) => { g.beginPath(); for (let j = a; j < b; j += 6) g.lineTo(line[j][0] - cx, line[j][1] - cz); if (b > a) g.lineTo(line[b - 1][0] - cx, line[b - 1][1] - cz); g.strokeStyle = c; g.lineWidth = width; g.stroke(); };
-      stroke(0, i + 1, '#40566b', 13); stroke(i, line.length, '#4fa3ff', 13);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w * .5, h * .70 - 20); g.lineTo(w * .5 + 14, h * .70 + 15); g.lineTo(w * .5, h * .70 + 7); g.lineTo(w * .5 - 14, h * .70 + 15); g.fill();
-      g.fillStyle = 'rgba(9, 15, 23, .82)'; g.fillRect(0, 0, w, 60); g.fillStyle = '#fff'; g.font = '600 32px system-ui'; g.textBaseline = 'middle'; g.fillText(name, 18, 31); g.textAlign = 'right'; g.fillText(left, w - 18, 31); g.textAlign = 'left'; nav.map.needsUpdate = true;
-      const d = gauge.g; d.fillStyle = '#0d141c'; d.fillRect(0, 0, 512, 98); d.fillStyle = '#eef4fa'; d.font = '600 72px system-ui'; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillText(Math.round(kmh), 235, 53); d.font = '30px system-ui'; d.fillStyle = '#9fb3c6'; d.fillText('km/h', 335, 63); gauge.map.needsUpdate = true;
-    },
+    guide: draw,
     pose({ speed, turn, dt, inside, night }) {
       const spin = speed / WHEEL * dt, acc = dt > 0 ? (speed - was) / dt : 0; was = speed;
       turnNow += (turn - turnNow) * Math.min(1, dt * 6); roll += (THREE.MathUtils.clamp(turnNow * speed * .035, -.028, .028) - roll) * Math.min(1, dt * 4);
       tilt.rotation.z += (roll - tilt.rotation.z) * Math.min(1, dt * 5); tilt.rotation.x += (THREE.MathUtils.clamp(-acc * .004, -.012, .014) - tilt.rotation.x) * Math.min(1, dt * 4);
       for (const { hub, w, front } of wheels) { if (front) hub.rotation.y = THREE.MathUtils.clamp(turnNow, -.6, .6); w.rotation.x += spin; }
-      rim.rotation.z = -turnNow * 3.2; cabin.visible = inside; glow.color.setScalar(.9 - night * .45); grain.emissive.setRGB(.007, .009, .012).multiplyScalar(night); black.emissive.setRGB(.003, .004, .006).multiplyScalar(night); dial.color.setScalar(.9 - night * .4);
+room.turn(-turnNow * 3.2); cabin.visible = inside; body.castShadow = !inside; for (const m of room.lit) m.material.color.setScalar(1.05 - night * .42); inner.uStrip.value = .10 + .90 * night;
+      tilt.updateWorldMatrix(true, false); inner.uRot.value.setFromMatrix4(tilt.matrixWorld); inner.uAt.value.setFromMatrixPosition(tilt.matrixWorld);
       if (live) { live.uBrake.value += ((acc < -.5 || speed < .3 ? 1 : 0) - live.uBrake.value) * Math.min(1, dt * 12); live.uInside.value = inside ? 1 : 0; }
     },
   };

@@ -59,7 +59,7 @@ export function roadGraph(roads) {
 }
 
 /** Even samples along a line, shifted to the right-hand side, with corners rounded over `round` metres. */
-export function track(pts, { side = 0, round = 2, step = .5, solid = null, clear = .5 } = {}) {
+export function track(pts, { side = 0, round = 2, step = .5, solid = null, block = null, clear = .5 } = {}) {
   const raw = [pts[0].slice()]; let left = step; // [x, z, share of `side`]
   for (let i = 1; i < pts.length; i++) {
     const [ax, az, aw = 1] = pts[i - 1], [bx, bz, bw = 1] = pts[i], L = Math.hypot(bx - ax, bz - az); if (!L) continue;
@@ -75,8 +75,8 @@ export function track(pts, { side = 0, round = 2, step = .5, solid = null, clear
   if (side) {
     const n = line.length; line = soften(line.map(([x, z, o = 1], i) => { const a = line[Math.max(0, i - 2)], b = line[Math.min(n - 1, i + 2)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [x - dz / l * side * o, z + dx / l * side * o]; }), round / 2);
   }
-  // lean away from walls the line brushes against
-  const wall = (x, z) => solid(x, z) || solid(x + clear, z) || solid(x - clear, z) || solid(x, z + clear) || solid(x, z - clear);
+  // lean away from walls, and from benches and posts, that the line brushes against
+  const wall = (x, z) => (block && (block(x, z) || block(x + clear * .6, z) || block(x - clear * .6, z) || block(x, z + clear * .6) || block(x, z - clear * .6))) || solid(x, z) || solid(x + clear, z) || solid(x - clear, z) || solid(x, z + clear) || solid(x, z - clear);
   if (solid) for (let turn = 0; turn < 3; turn++) {
     const n = line.length, shift = new Float32Array(n), reach = Math.round(6 / step);
     const normal = (i) => { const a = line[Math.max(0, i - 4)], b = line[Math.min(n - 1, i + 4)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
