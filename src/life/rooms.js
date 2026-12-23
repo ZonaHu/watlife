@@ -619,7 +619,7 @@ export function buildRooms(Y, glow, { studio = false } = {}) {
     const phase=desk?people.atDesk(n,poseTime,seed,cur===R.dorm||seed%3!==0):o.phase??poseTime+seed%211;
     if(!desk)people.gesture(n,.105*Math.sin(phase*.72),.017,0,
        cur===R.interview||cur===R.commons?.49*(.5+.5*Math.sin(phase*1.6))**2:0);
-    people.put(n++, cur.ox + s.x, s.y, OZ + s.z, s.hd + (o.turn || 0), phase, o.amp || 0, o.sit ?? s.sit, o.scale || 1.04);
+    people.put(n++, cur.ox + s.x, s.y, OZ + s.z, s.hd + (o.turn || 0), phase, o.amp || 0, o.sit ?? s.sit, o.scale || 1.04, s.y);
   };
 
   // DC and E7 have walk-in interiors of their own, laid out like the real buildings (realrooms.js)

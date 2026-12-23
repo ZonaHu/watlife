@@ -48,7 +48,7 @@ export function buildDcInside(data, facades, sim, clip) {
   const still = (x, z, hd, sit = 0, y = 0) => {
     if (np >= MAX) return;
     people.dress(np, rnd, sit ? 0.15 : 0.6);
-    people.put(np++, x, y + 0.05, z, hd, rnd() * 6, sit ? 0 : 0.04, sit, 1.02 + rnd() * 0.12);
+    people.put(np++, x, y + 0.05, z, hd, rnd() * 6, sit ? 0 : 0.04, sit, 1.02 + rnd() * 0.12, 0.05);
   };
 
   // ---- great hall: study tables, planters, the red columns

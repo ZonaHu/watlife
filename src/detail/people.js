@@ -222,7 +222,7 @@ function figureGeometry(low = false,soft=false) {
   P.push(tag(new THREE.BoxGeometry(0.075, 0.14, 0.016).translate(-0.275, 0.84, 0.05), 5, 4, 7, 0.08));
   P.push(tag(new THREE.BoxGeometry(0.066, 0.12, 0.004).translate(-0.275, 0.84, 0.06), 5, 4, 7, 2.4));
   P.push(tag(rbox(0.09, 0.27, 0.3, 0.03, 0.3, 0.68, 0), 4, 3, 2));
-  P.push(tag(new THREE.BoxGeometry(0.02, 0.2, 0.2).translate(0.3, 0.86, 0), 4, 3, 2, 0.6));
+  for (const s of [1, -1]) P.push(tag(new THREE.TorusGeometry(0.075, 0.009, LOW ? 3 : 5, LOW ? 6 : 14, Math.PI).rotateY(Math.PI / 2).scale(1, 1.75, 1).translate(0.3 + s * 0.028, 0.805, 0), 4, 3, 2, 0.6)); // handles
   LOW = SOFT = false;
   return mergeGeometries(P);
 }
@@ -252,7 +252,7 @@ export function getLook(id) { return LOOKS.get(id) || null; }
 export function looksVersion() { return lookVersion; }
 export const PACKS = ['#1b1d21', '#2b3340', '#3a3f48', '#8a2b26', '#3d4a32', '#1d3557', '#6a5a45', '#0f1114'];
 
-/** A random outfit (same keys as a chosen look). */
+/** A random outfit (same keys as a chosen look). packChance 0 means empty hands: no backpack and no tote. */
 export function randomLook(rnd, packChance = 0.55) {
   const pick = (list) => list[Math.floor(rnd() * list.length)];
   const look = { topCol: pick(JACKETS), bottomCol: pick(TROUSERS), skin: pick(SKINS), hairCol: pick(HAIR_COLS), bagCol: pick(PACKS), hatCol: pick(HATS) };
@@ -263,7 +263,7 @@ export function randomLook(rnd, packChance = 0.55) {
   look.hat = c < 0.7 ? 0 : c < 0.82 ? 1 : c < 0.92 ? 2 : c < 0.96 ? 3 : c < 0.995 ? 4 : 5;
   look.phone = rnd() < 0.2;
   look.glasses = rnd() < 0.16;
-  if (!look.bag && rnd() < 0.3) look.bag = 2;
+  if (!look.bag && rnd() < 0.3 && packChance > 0) look.bag = 2;
   const t = rnd();
   look.top = t < 0.4 ? 0 : t < 0.7 ? 1 : t < 0.85 ? 2 : 3;
   const b = rnd();
@@ -302,7 +302,7 @@ export class People {
       return a;
     };
     // six colours per figure, each packed into one float (WebGL allows only 16 vertex attributes)
-    this.attr = { iP1: mk(3), iP2: mk(3), iAnim: mk(4), iStyle: mk(4), iGesture: mk(4) };
+    this.attr = { iP1: mk(3), iP2: mk(3), iAnim: mk(4), iStyle: mk(4), iGesture: mk(4), iLift: mk(1) };
     for (const k in this.attr) geo.setAttribute(k, this.attr[k]);
     const mat = ['mirror','lecture','study'].includes(detail)
       ? new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,clippingPlanes:clip})
@@ -313,10 +313,20 @@ export class People {
       attribute vec3 iP1, iP2;
       vec3 unpackCol(float f) { return vec3(floor(f / 65536.0), mod(floor(f / 256.0), 256.0), mod(f, 256.0)) / 255.0; }
       attribute vec4 iAnim, iStyle, iGesture;
+      attribute float iLift;
       vec3 rotX(vec3 p, float py, float a) { float c = cos(a), s = sin(a); vec3 r = p - vec3(0.0, py, 0.0); return vec3(r.x, r.y * c - r.z * s, r.y * s + r.z * c) + vec3(0.0, py, 0.0); }
       // pose one vertex (or normal, with w = 0): hips, knees, shoulders
       vec3 pose(vec3 p, float w) {
         float limb = pl.y, sit = clamp(iAnim.z, 0., 1.);
+        // Nobody sits down with a bag in hand or on the back: it stands on the floor by the left foot.
+        if (sit > .5 && (pl.z == 1. || pl.z == 2.)) {
+          bool tote = pl.z == 2.;
+          if (w < .5) return tote ? p : vec3(-p.z, p.y, p.x);
+          float ground = .36 * iAnim.z - iLift;
+          if (tote) return vec3(p.x + .015, p.y - .545 + ground, p.z + .30);
+          p.z = min(p.z, -.10); // straps lie flat against the back panel
+          return vec3(.165 - p.z, p.y - .94 + ground, p.x + .30);
+        }
         float sw = sin(iAnim.x) * iAnim.y;
         vec3 o = vec3(0.0);
         if (limb > 0.5 && limb < 2.5 || limb > 5.5) {
@@ -512,8 +522,11 @@ export class People {
     return look.bag === 1 ? 1 : 0;
   }
 
-  /** Place figure i. heading: radians about Y (0 faces +z). amp: stride swing in radians. */
-  put(i, x, y, z, heading, phase = 0, amp = 0, sit = 0, scale = 1) {
+  /**
+   * Place figure i. heading: radians about Y (0 faces +z). amp: stride swing in radians.
+   * lift: how far y is above the floor (or seat) that a seated figure's bag stands on.
+   */
+  put(i, x, y, z, heading, phase = 0, amp = 0, sit = 0, scale = 1, lift = 0) {
     const m = this._m, c = Math.cos(heading) * scale, s = Math.sin(heading) * scale;
     m.set(c, 0, s, x, 0, scale, 0, y, -s, 0, c, z, 0, 0, 0, 1);
     this.mesh.setMatrixAt(i, m);
@@ -521,6 +534,7 @@ export class People {
     this.blob.setMatrixAt(i, m);
     const a = this.attr.iAnim.array;
     a[i * 4] = phase; a[i * 4 + 1] = amp; a[i * 4 + 2] = sit;
+    this.attr.iLift.array[i] = lift / scale;
     this.dirty = true;
   }
 
@@ -552,6 +566,7 @@ export class People {
     this.mesh.instanceMatrix.needsUpdate = true;
     this.blob.instanceMatrix.needsUpdate = true;
     this.attr.iAnim.needsUpdate = true;
+    this.attr.iLift.needsUpdate = true;
     this.dirty = false;
   }
 }

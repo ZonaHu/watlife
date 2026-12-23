@@ -383,7 +383,7 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
     if (want.withMe) {
       hallPeople.dress(k, mulberry32(pl.id * 7919 + 13), 0.7, pl.id);
       const phase=hallPeople.atDesk(k,t,pl.id,sec.type!=='EXAM');
-      hallPeople.put(k++, mine.x, mine.y, mine.z, Math.PI,phase,0,1,1.08);
+      hallPeople.put(k++, mine.x, mine.y, mine.z, Math.PI,phase,0,1,1.08,0.12);
       mark = mine;
     }
     let j = 0;
@@ -393,7 +393,7 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
       if (!seat) break;
       hallPeople.dress(k, mulberry32(s.id * 7919 + 13), 0.7, s.id);
       const phase=hallPeople.atDesk(k,t,s.id,sec.type!=='EXAM'&&s.id%3!==0);
-      hallPeople.put(k++, seat.x, seat.y, seat.z, Math.PI + Math.sin(t * 0.6 + s.id) * 0.06, phase, 0, 1, 1.02 + ((s.id * 13) % 12) / 100);
+      hallPeople.put(k++, seat.x, seat.y, seat.z, Math.PI + Math.sin(t * 0.6 + s.id) * 0.06, phase, 0, 1, 1.02 + ((s.id * 13) % 12) / 100, 0.12);
       if (!want.withMe && focus && s.id === focus.id) mark = seat;
     }
     // whoever is teaching (or invigilating) paces at the front

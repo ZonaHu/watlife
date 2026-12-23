@@ -296,7 +296,7 @@ function floorBuilder(glow, roomMaterial, rnd) {
           if (desk) pb(kF, 0.62, 0.04, 0.4, at(x, z, hd, 0.42), y + 0.72, '#b39a74', hd);
           kF.box(0.5, 0.07, 0.48, x, y + 0.45, z, r.seat || '#2f4a6a', hd);
           pb(kF, 0.5, 0.5, 0.06, at(x, z, hd, -0.25), y + 0.72, r.seat || '#2f4a6a', hd);
-          seats.push({ x, y: y + 0.12, z, hd, sit: 1, room: r.ref, row: k });
+          seats.push({ x, y: y + 0.12, z, hd, sit: 1, lift: 0.12, room: r.ref, row: k });
         }
         if (!any && k > 3) break;
       }
@@ -378,7 +378,7 @@ function floorBuilder(glow, roomMaterial, rnd) {
             for (const e of [-1, 1]) for (const u of [-0.5, 0.5]) seats.push(chair(x + u, z + e * 0.75, e > 0 ? Math.PI : 0, pick(['#30506e', '#7a2b22', '#3f6b45'])));
           } else if (v < 0.85) {
             const c = pick(['#30506e', '#7a2b22', '#3f6b45', '#4a3a5e']);
-            for (const e of [-1, 1]) { kF.box(2.0, 0.4, 0.8, x, 0.2, z + e * 1.0, c); kF.box(2.0, 0.8, 0.22, x, 0.4, z + e * 1.38, c); for (const u of [-0.5, 0.5]) seats.push({ x: x + u, y: 0.08, z: z + e * 1.0, hd: e > 0 ? Math.PI : 0, sit: 1 }); }
+            for (const e of [-1, 1]) { kF.box(2.0, 0.4, 0.8, x, 0.2, z + e * 1.0, c); kF.box(2.0, 0.8, 0.22, x, 0.4, z + e * 1.38, c); for (const u of [-0.5, 0.5]) seats.push({ x: x + u, y: 0.08, z: z + e * 1.0, hd: e > 0 ? Math.PI : 0, sit: 1, lift: -0.32 }); }
             kF.box(1.2, 0.34, 0.7, x, 0.17, z, '#c9b48f');
           } else plant(x, z);
           busy.push([x, z, 1.6]);
@@ -438,7 +438,7 @@ function floorBuilder(glow, roomMaterial, rnd) {
     for (const [x, z] of grid(slabs[0], 9, 9, 3)) {
       if (rnd() > 0.25 || inRoom(x, z) || !onSlab(x, z) || !free(x, z, 3) || zones.some((zn) => inside(zn.poly, x, z))) continue;
       if (nearLine(x, z, 1.2) || !nearLine(x, z, 3.5)) continue;
-      if (rnd() < 0.5) plant(x, z); else { kF.box(1.8, 0.45, 0.5, x, 0.225, z, '#6b5a45'); seats.push({ x, y: 0.08, z, hd: 0, sit: 1 }); }
+      if (rnd() < 0.5) plant(x, z); else { kF.box(1.8, 0.45, 0.5, x, 0.225, z, '#6b5a45'); seats.push({ x, y: 0.08, z, hd: 0, sit: 1, lift: -0.37 }); }
     }
     for (const l of lines) if (l.k !== 'steps') { const pa = new Path(l.pts); if (pa.length > 6) walks.push(pa); }
 
@@ -994,7 +994,7 @@ export function createReal(Y, glow, parent, roomMaterial) {
         const seed=typeof id==='number'?id:hash(id);
         const phase=sp.desk?people.atDesk(n,t,seed,sp.typing):t+seed%201;
         if(!sp.desk)people.gesture(n,.137*Math.sin(phase*.67),.018,0,0);
-        people.put(n++, ox + sp.x, sp.y + fy(fi), OZ + sp.z, sp.hd + (o.turn || 0), phase, o.amp || 0, sp.sit, o.scale || 1.04);
+        people.put(n++, ox + sp.x, sp.y + fy(fi), OZ + sp.z, sp.hd + (o.turn || 0), phase, o.amp || 0, sp.sit, o.scale || 1.04, sp.lift ?? sp.y);
         return { x: sp.x, y: sp.y + fy(fi), z: sp.z, sit: sp.sit };
       };
       const eaters = list.filter((o) => o.act === 'eat');
