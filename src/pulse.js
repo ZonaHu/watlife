@@ -10,7 +10,7 @@ try{off ||= localStorage.getItem(pref)==='1'}catch{off=true}
 let play=false,lastInput=0,lastTick=0,elapsed=0,view=false,day='',init=false,timer,delayed,failed
 const names=new Set()
 const now=()=>performance.now()
-let lastCommit=0
+let lastCommit=0,left=0
 const tSinceCommit=()=>now()-lastCommit
 function update(){
  if(off)return
@@ -22,13 +22,17 @@ function input(){if(!off&&play&&document.visibilityState==='visible'){update();l
 function begin(){
  if(off||document.visibilityState!=='visible')return
  if(!init){init=true;view=true}
- day=dateKey()
+ const today=dateKey(),fresh=day!==today
+ if(day&&fresh)commit(true) // time held back before midnight still belongs to yesterday
+ day=today
  lastInput=lastTick=now()
  if(!timer)timer=setInterval(()=>{
    update()
-   if(elapsed>=120000||day!==dateKey()||(names.size&&tSinceCommit()>=60000))flush()
+   // One report carries at most 600 seconds, so long visits report every nine minutes.
+   if(elapsed>=540000||day!==dateKey())flush()
  },5000)
- if(!delayed)delayed=setTimeout(()=>{delayed=null;flush()},10000)
+ // Coming back to the tab is not a new visit: only an unreported one starts the 10 second timer.
+ if(!delayed&&(view||fresh))delayed=setTimeout(()=>{delayed=null;flush()},10000)
 }
 function submit(packet,final){
  if(off)return
@@ -67,7 +71,13 @@ function flush(final=false){
 function hide(){
  if(off)return
  clearInterval(timer);timer=null;clearTimeout(delayed);delayed=null
- if(init&&lastTick!==null){flush(true);lastTick=null}
+ if(init&&lastTick!==null){
+  // Leaving normally reports at once, because the page may never come back. Someone who keeps
+  // switching tabs reports every three minutes instead; the rest waits for the next report.
+  if(view||left<4||tSinceCommit()>=180000){left++;flush(true)}
+  else update()
+  lastTick=null
+ }
 }
 export function pulse(name){
  if(off)return
@@ -78,7 +88,7 @@ function privacy(){
  const en=document.documentElement.lang.startsWith('en')
  const box=document.createElement('dialog')
  box.id='wl-privacy'
- box.innerHTML=en?`<h2>Anonymous counts</h2><p>We count page views, play time, features and return days. Your browser keeps a first play date and daily flags. WatLife stores totals only, with short-lived retry markers on Vercel. We never send your name, save, answers, full URL or a persistent player ID in these counts.</p><p>Switching this off does not affect your game.</p>`:`<h2>匿名统计</h2><p>统计浏览量、来源类别、设备类型、语言、游玩时长、玩法和回访。首玩日期和每日去重标记留在浏览器。本站在 Vercel 私有存储中保留约 90 天的汇总数和短期重试标记，不上报姓名、存档、回答、完整链接或长期玩家编号。</p><p>关闭不影响游戏或存档。</p>`
+ box.innerHTML=en?`<h2>Anonymous counts</h2><p>We count page views, play time, features and return days. Your browser keeps a first play date and daily flags. WatLife keeps totals only, for about 90 days, plus short-lived retry markers, in a private Upstash database. We never send your name, save, answers, full URL or a persistent player ID in these counts.</p><p>Switching this off does not affect your game.</p>`:`<h2>匿名统计</h2><p>统计浏览量、来源类别、设备类型、语言、游玩时长、玩法和回访。首玩日期和每日去重标记留在浏览器。汇总数和短期重试标记存在私有的 Upstash 数据库里，约 90 天后自动清除，不上报姓名、存档、回答、完整链接或长期玩家编号。</p><p>关闭不影响游戏或存档。</p>`
  const b=document.createElement('button'),close=document.createElement('button')
  b.textContent=signal?(en?'Privacy signal respected':'已遵循浏览器隐私信号'):off?(en?'Allow counts':'开启统计'):(en?'Turn off counts':'关闭统计')
  b.disabled=signal||!eligible
