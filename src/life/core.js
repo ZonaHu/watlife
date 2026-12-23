@@ -1,6 +1,7 @@
 import {draw} from './chance.js';
 import {threads,validReply} from './contacts.js';
-import {validResult,validRanks,outcome} from './detours.js';
+import {validResult,validRanks,validMarks,outcome} from './detours.js';
+import {payOf,USD} from './pay.js';
 import {EN,msg} from '../locale.js';
 // Campus life simulation core (pure logic: no three.js, no DOM, no dependencies).
 // Runs in Node 20+ and in the browser. Deterministic: one seeded mulberry32 PRNG
@@ -1226,8 +1227,8 @@ export function createLife(opts = {}) {
     }
   }
 
-  // A fictional first-round shortlist. The strongest interview is a firm
-  // offer when it clears the bar. Other seats can open up on match day.
+  // How each interview went. Saves from before the ranking form keep an ordered
+  // list instead, and still match by its `available` jobs.
   function shortlist(){
     const p=life.player;
     if(!p||p.status!=='study'||p.coop.stage!=='ranked')return [];
@@ -1247,8 +1248,42 @@ export function createLife(opts = {}) {
     if(best&&best.fit>=.35)best.offer=best.available=true;
     return rows;
   }
-  life.rankings=()=>shortlist().map(({fit,available,...v})=>v);
-  life.playerRank=ids=>{
+  // The WaterlooWorks form. An employer's 1 is an offer, 2 to 10 shows as Ranked
+  // without the number, and 0 is not ranked. The other candidates rank the job
+  // too: `filled` is the lowest total at which they take its last opening.
+  function rankingForm(){
+    const p=life.player;
+    return shortlist().map(row=>{
+      const app=p._ivs[row.id].app,key=app?.id??(T.n*100+50+row.id),draw=mulberry32((seed^Math.imul(key,0x9e3779b1)^0x76be611e)>>>0);
+      const score=row.fit+.5*(draw()-.5);
+      const rank=score>=.5?1:score>=.28?2+Math.floor((.5-score)/.035):0;
+      const posting=app&&[...board(p.program),valleyJob(p.program,1)].find(j=>j.id===app.id);
+      const openings=posting?.openings??1+Math.floor(draw()*2);
+      const others=[];
+      for(let i=rank===1?1:0;i<openings*4;i++){
+        const theirs=i<openings?1:2+i-openings,gone=draw()<.4,mark=draw()<.7?1:2+Math.floor(draw()*9);
+        if(!gone)others.push(Math.min(theirs,10)+mark);
+      }
+      others.sort((a,b)=>a-b);
+      return {...row,rank,filled:others[openings-1]??Infinity,luck:draw(),...payOf(row,p.program,p.coop.credits)};
+    });
+  }
+  // The lowest total goes first, and ties are drawn at random.
+  function matchForm(marks){
+    const rows=rankingForm().filter(r=>r.rank&&marks[r.id]).map(r=>({...r,sum:r.rank+marks[r.id]}))
+      .sort((a,b)=>a.sum-b.sum||a.luck-b.luck);
+    const i=rows.findIndex(r=>r.sum<r.filled||r.sum===r.filled&&r.luck<.5);
+    return {hit:rows[i],lost:rows.slice(0,i<0?rows.length:i).map(r=>r.employer)};
+  }
+  life.rankings=()=>rankingForm().map(({fit,available,offer,rank,filled,luck,...v})=>
+    ({...v,status:rank===1?'offer':rank?'ranked':'none'}));
+  life.playerRank=(ids,kind)=>{
+    if(kind==='form'){
+      const rows=rankingForm();
+      if(!rows.length||!validMarks(ids)||rows.some(r=>ids[r.id]===undefined))return false;
+      life.player._marks=ids.slice();
+      return true;
+    }
     const rows=shortlist();
     if(!rows.length||!validRanks(ids)||!ids.every(id=>rows.some(r=>r.id===id)))return false;
     life.player._order=ids.slice();
@@ -1263,14 +1298,14 @@ export function createLife(opts = {}) {
       const done = s._ivs.filter((iv) => iv.done);
       const pEach = 0.12 + 0.36 * strength(s) + 0.15 * s._prep;
       if (s.isPlayer) {
-        if(s._order){
+        if(s._order||s._marks){
           const rows=shortlist();
-          const hit=s._order.map(id=>rows.find(r=>r.id===id)).find(row=>row?.available);
+          const {hit,lost}=s._marks?matchForm(s._marks):{lost:[],hit:s._order.map(id=>rows.find(r=>r.id===id)).find(row=>row?.available)};
           if(hit){
             matchStudent(s,hit.employer,s._ivs[hit.id].app||hit);
             got++;
           }else s.coop.stage='continuous';
-          s._rankResult={term:T.id,employer:hit?.employer||null};
+          s._rankResult={term:T.id,id:hit?hit.id:null,employer:hit?.employer||null,lost};
           for(const a of s.coop.apps)if(['interview','applied'].includes(a.status))a.status='closed';
           continue;
         }
@@ -1470,7 +1505,7 @@ export function createLife(opts = {}) {
       if (!s.home) assignHome(s);
       if (s.status === 'study') {
         if(s.isPlayer)s.clash=null;
-        s.coop.stage = 'none'; s.coop.applications = 0; s.coop.interviews = 0; s._ivs = []; s._order = null; s._prep = 0; s._boost = 0;
+        s.coop.stage = 'none'; s.coop.applications = 0; s.coop.interviews = 0; s._ivs = []; s._order = null; s._marks = null; s._prep = 0; s._boost = 0;
         if (s.coop.apps) s.coop.apps = [];
         s._seek = !!(s._plan && s._plan[s._pi + 1] && s._plan[s._pi + 1][0] === 'W');
         s.energy = 0.9; s.stress = 0.15; s._stay = true; s.manual = null; s._cmd = null;
@@ -1874,7 +1909,6 @@ export function createLife(opts = {}) {
   // per study term, rough domestic fee levels by kind of program (simulated, not the university's fee schedule)
   const TUITION = { cs: 8000, se: 8000, ece: 8000, me: 8000, afm: 6000, math: 4000, bio: 4000, psych: 4000 };
   const FRIEND = 0.5, GOOD_FRIEND = 0.9;
-  const sectorOf = (employer) => { for (const k in EMPLOYERS) if (EMPLOYERS[k].includes(employer)) return k; return 'other'; };
   function lifeOf(p) {
     return (p._life ||= {
       money: MONEY.start, ledger: { tuition: 0, rent: 0, food: 0, fun: 0, wages: 0 }, paid: null, hourly: 0,
@@ -1959,9 +1993,9 @@ export function createLife(opts = {}) {
         spend(L, 'rent', MONEY.rentCoop); spend(L, 'food', MONEY.groceries);
         const j = p.coop.job;
         if (j) {
-          const k = p.coop.credits;
-          L.hourly = j.research ? 19 : sectorOf(j.employer) === 'tech' ? 28 + 6 * k : 20 + 4 * k;
-          const net = Math.round(L.hourly * 37.5 * 0.85);
+          const pay = payOf(j, p.program, p.coop.credits);
+          L.hourly = pay.hourly; L.currency = pay.currency;
+          const net = Math.round(L.hourly * (pay.currency === 'USD' ? USD : 1) * 37.5 * 0.85);
           L.money += net; L.ledger.wages += net;
         }
       }
@@ -1994,7 +2028,7 @@ export function createLife(opts = {}) {
       };
     }).sort((a, b) => b.closeness - a.closeness);
     return {
-      money: Math.round(L.money), start: MONEY.start, ledger: { ...L.ledger }, hourly: L.hourly, health: Math.round(L.health),
+      money: Math.round(L.money), start: MONEY.start, ledger: { ...L.ledger }, hourly: L.hourly, currency: L.currency || 'CAD', health: Math.round(L.health),
       friends, friendCount: friends.length, goodCount: friends.filter((f) => f.good).length,
     };
   };

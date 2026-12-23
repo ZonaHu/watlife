@@ -2,11 +2,11 @@ import {dayButton,route} from './workday.js'
 import {EN} from '../locale.js'
 const t=(zh,en)=>EN?en:zh
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const photo=city=>city==='Toronto'?'toronto':city==='Waterloo'?'waterloo':'work'
+const photo=(city,i)=>city==='Toronto'?'toronto':city==='Waterloo'?'waterloo':i?'code':'work'
 export function destination(job,i,result=false){
   const city=job?.city
   const label=result?(city||t('未匹配','No match')):job.research?t('校内研究','Research'):t('企业实习','Industry')
-  const image=result?photo(city):job.research?'study':'code'
+  const image=result?photo(city,i):job.research?'study':'code'
   return `<article class="wl-card wl-job">
     <div class="wl-art" style="background-image:url('/path-${image}.jpg')">
       <b>${i?'B':'A'}</b><h3>${esc(label)}</h3>
@@ -15,7 +15,7 @@ export function destination(job,i,result=false){
       <strong>${esc(job?.employer||t('这学期没有拿到实习','No placement this term'))}</strong>
       <div>${esc(job?.role||t('可以退回投递日重选','Try another posting'))}</div>
       ${!result?`<small>${esc(city)}</small>`:''}
-      ${result&&job?.hourly?`<small>CAD $${job.hourly} / ${t('小时','hr')}</small>`:''}
+      ${result&&job?.hourly?`<small>${job.currency||'CAD'} $${job.hourly.toFixed(2)} / ${t('小时','hr')}</small>`:''}
     </div>
   </article>`
 }
