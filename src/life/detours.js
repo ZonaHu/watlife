@@ -6,6 +6,10 @@ export function validResult(id,n){
 export function validRanks(ids){
   return Array.isArray(ids)&&ids.length<=8&&new Set(ids).size===ids.length&&ids.every(i=>Number.isInteger(i)&&i>=0&&i<8);
 }
+// The ranking form: one entry per interview, 1 to 10, with 0 for Not Interested.
+export function validMarks(marks){
+  return Array.isArray(marks)&&marks.length>0&&marks.length<=8&&marks.every(n=>Number.isInteger(n)&&n>=0&&n<=10);
+}
 export function alternative(id,n){
   return ({goose:3,desk:n?0:2,link:n?0:4,spice:n>4?1:9})[id];
 }

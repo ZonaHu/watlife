@@ -17,7 +17,7 @@ const action={attend:t('赶去考试','Sit the final'),miss:t('留在宿舍','St
   show:t('参加面试','Show up'),decline:t('错过面试','Skip it'),home:t('回宿舍','Go home'),gym:t('健身','Work out'),sleep:t('睡觉','Sleep'),eat:t('吃饭','Eat'),office:'Office hours',prep:t('面试准备','Interview prep'),lab:t('实验室','Research'),apply:t('投简历','Apply')};
 const titles={goose:t('大鹅追人','Goose chase'),desk:t('DC 抢座','DC desks'),spice:'Lazeez',link:t('冬季连廊','Winter links')};
 const kinds={clash:t('面试撞期中前','Before the clash'),bond:t('回信前','Before replying'),rank:'Ranking Day',outing:t('校园奇遇','Side trip'),now:t('此刻','Right now'),join:t('入学第一天','Move-in day'),term:t('新学期','New term'),exam:t('期末前一小时','1h before final'),jobs:t('开放投递','Applications open'),interview:t('面试前一小时','1h before interview'),path:t('生涯选择前','Career decision'),job:t('投简历前','Before applying'),iv:t('提交面试前','Before scoring'),quiz:t('课堂答题前','Class question'),do:t('行动前','Before'),mark:t('手动存档','Bookmark')};
-const choiceTitle=l=>l.name||replyTitle(l)||(l.outing&&outcome(...l.outing,EN))||l.posting?.employer||(l.choice==='rank'&&t('放弃首轮','Skip round one'))||action[l.choice]||(l.id===1?t('原来的我','Original life'):t('人生 ','Life ')+l.id);
+const choiceTitle=l=>l.name||replyTitle(l)||(l.outing&&outcome(...l.outing,EN))||l.posting?.employer||(l.choice==='rank'&&t('首轮没匹配上','No match in round one'))||action[l.choice]||(l.id===1?t('原来的我','Original life'):t('人生 ','Life ')+l.id);
 const course=s=>String(s||'').replace(/^(选修|Elective) /,EN?'Elective ':'选修 ');
 const pointTitle=p=>p.name||[kinds[p.kind],p.kind==='bond'?storyTitle(p.detail):p.kind==='outing'?titles[p.detail]:p.kind==='do'?action[p.detail]||t('改变计划','Change plans'):p.kind==='path'?'':course(p.detail)].filter(Boolean).join(' · ');
 const glyph='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-4C12 9 5 13 5 6V3m-3 3 3-3 3 3m4 10c0-7 7-3 7-10V3m-3 3 3-3 3 3"/></svg>';
@@ -203,7 +203,7 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
     
     $('#wl-editor').innerHTML=`<div class="wl-cover ${isTest?'is-exam':''}"><time>${stamp(p.at)}</time><h3>${esc(title)}</h3></div>
       <p>${t('从这里另走一条路。原来的进度会保留，新路线从暂停开始。','Start here on pause. You can return to the original life at any time.')}</p>
-      ${p.kind==='rank'||p.kind==='now'&&life.rankings().length?btn('rankPoint',t('重新排志愿','Play Ranking Day'),'wide'):''}
+      ${p.kind==='rank'||p.kind==='now'&&life.rankings().length?btn('rankPoint',t('重填排名','Play Ranking Day'),'wide'):''}
       <form id="wl-new">${major}<label>${t('新人生的名字','New life name')}<input name="name" maxlength="28" placeholder="${esc(t('另一种选择','Another path')+' '+(book.lines.length+1))}"></label>
         <button class="gold">${glyph}${t('从这里分支','Branch from here')}</button></form>
       ${['job','jobs'].includes(p.kind)||p.kind==='now'&&life.jobs().open?btn('personal',t('对照两份 Co-op 投递','Compare two applications'),'wide'):''}
@@ -258,7 +258,7 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
   function resume(l){
     return l.id===book.current.id?btn('close',t('回到当前人生','Back to current')):btn('switch-'+l.id,t('继续这条人生','Play this life'),'gold');
   }
-  let ranking,order;
+  let ranking,marks;
   function sourceFor(id,point){
     const ranking=id==='rank';
     const personal=point|| (ranking?life.rankings().length:life.canOuting(id));
@@ -275,26 +275,29 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
       const src=sourceFor('rank',point);
       const r=await rankBoard(createModel,src.line,src.point,signal);
       if(signal.aborted)return;
-      ranking=r;order=r.jobs.map(j=>j.id);drawRank();
+      ranking=r;marks={};drawRank();
     }catch(e){if(!signal.aborted)problem()}
   }
+  const pay=j=>`${j.currency} $${j.hourly.toFixed(2)}`;
+  const standing=s=>({offer:'1 (Offer)',ranked:'Ranked',none:'Not Ranked'})[s];
   function drawRank(){
-    const jobs=ranking.jobs;
-    const all=[...order,...jobs.map(j=>j.id).filter(id=>!order.includes(id))];
-    const rows=all.map(id=>{
-      const j=jobs.find(x=>x.id===id),i=order.indexOf(id);
-      return `<div class="rd-row" data-active="${i===0}">
-        <div><b>${i<0?'–':i+1}</b><span class="${j.offer?'firm':''}">${j.offer?'Offer':'Ranked'}</span></div>
-        <strong>${esc(j.employer)}</strong><small>${esc(j.city)} · ${esc(j.role)}</small>
-        <div>${i>0?btn('top-'+id,t('设为首选','First pick')):''}${i>1?btn('up-'+id,t('↑ 上移','↑ Up')):''}${i<0?btn('add-'+id,t('加入志愿','Include')):btn('omit-'+id,t('不排','Not interested'))}</div></div>`;
-    }).join('');
-    const note=jobs.length>1?t('另一条人生去掉你匹配到的那家，看看会去哪。','The other life leaves out the job you match, to see where you would go instead.'):t('另一条人生放弃首轮。','The other life skips this round.');
+    const jobs=ranking.jobs,open=jobs.filter(j=>j.status!=='none');
+    const choices=j=>[['',t('未填','Blank')],...Array.from({length:10},(_,i)=>[i+1,i+1]),[0,'Not Interested']]
+      .map(([v,label])=>`<option value="${v}" ${v===(marks[j.id]??'')?'selected':''}>${label}</option>`).join('');
+    const rows=jobs.map(j=>`<div class="rd-row" role="row" data-status="${j.status}">
+        <div role="cell"><strong>${esc(j.role)}</strong><small>${esc(j.employer)}</small></div>
+        <span role="cell">${esc(j.city)}</span>
+        <span role="cell" class="rd-status">${standing(j.status)}</span>
+        <span role="cell">${pay(j)}<small> / ${t('小时','hr')}</small></span>
+        <div role="cell">${j.status==='none'?'<i>–</i>':`<select data-mark="${j.id}" aria-label="${esc(t('我的排名','My ranking')+' · '+j.employer)}">${choices(j)}</select>`}</div></div>`).join('');
     const few=ranking.line.id&&jobs.length<3?t('下学期多投几家，能排的就多了。','Apply to more jobs next term and you will have more to rank.'):'';
-    $('main').innerHTML=`<div class="wl-center"><small>${originLabel(ranking)}</small><h2>WaterlooWorks · Ranking Day</h2></div>
-      <p class="wl-foot">${t('游戏简化规则。Offer 有位，Ranked 要等空位。按志愿顺序匹配，没排上的岗位不考虑。','Game rules. Offers have a spot. Ranked jobs need an opening. Only listed choices count, in order.')}</p>
-      <section class="rd-board">${rows}</section><p class="wl-foot" role="status">${order.length?note:t('至少选一家。','Include at least one job.')}${few?'<br>'+few:''}</p>
-      ${order.length?btn('runRank',t('揭晓两条人生','Reveal both matches'),'gold wide'):''}
-      ${btn('coop',t('回到投递体验','Application stories'),'wide')}`;
+    $('main').innerHTML=`<div class="wl-center"><small>${originLabel(ranking)}</small><h2>WaterlooWorks · Rankings</h2></div>
+      <p class="wl-foot">${t('雇主排名加上你的排名，和最小的先匹配。Offer 是雇主给了 1，你也填 1 就一定成。Ranked 是 2 到 10，看不到具体几。','The employer’s ranking plus yours: the lowest total matches first. An Offer is a 1, so rank it 1 and you are matched. Ranked means 2 to 10, and you are not told the number.')}</p>
+      <section class="rd-board" role="table" aria-label="Rankings"><div class="rd-head" role="row">${[t('岗位','Job'),t('地点','Location'),t('雇主排名','Employer ranking'),t('时薪','Pay'),t('我的排名','My ranking')].map(x=>`<span role="columnheader">${x}</span>`).join('')}</div>${rows}</section>
+      <p class="wl-foot" role="status">${open.length?t('没填的自动算 10，还是可能匹配上，匹配上就得去。不想去就选 Not Interested。','Anything left blank counts as 10 and can still match, and a match is a commitment. Pick Not Interested for a job you would not take.'):t('这轮没雇主排你，直接投下一轮。','No employer ranked you this time. Try the next cycle.')}${few?'<br>'+few:''}</p>
+      ${open.length?btn('runRank',t('提交，看匹配结果','Submit and see the match'),'gold wide'):''}
+      ${btn('coop',t('回到投递体验','Application stories'),'wide')}
+      <p class="wl-foot">${t('公司是虚构的。时薪参考学校公布的 2025 年 co-op 数据。','Fictional employers. Pay follows the co-op figures the university published for 2025.')}</p>`;
   }
   async function runRank(){
     const signal=abort.signal;
@@ -302,7 +305,11 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
     const m=document.createElement('progress');m.max=2;m.value=0;$('[role=status]').append(m);
     d.scrollTop=0;
     try{
-      const lines=await compareRanks(createModel,ranking,order,signal,(i,f)=>m.value=i+f);
+      const form=Array.from({length:Math.max(...ranking.jobs.map(j=>j.id))+1},(_,id)=>{
+        const job=ranking.jobs.find(j=>j.id===id);
+        return !job||job.status==='none'?0:marks[id]??10;
+      });
+      const lines=await compareRanks(createModel,ranking,form,signal,(i,f)=>m.value=i+f);
       if(signal.aborted)return;
       preview={...ranking,lines};showRanked();
     }catch(e){if(!signal.aborted)problem()}
@@ -311,12 +318,18 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
     pulse('rankDone')
     surface='rank';
     const {lines}=preview;
-    $('main').innerHTML=`<div class="wl-center"><small>${originLabel(preview)}</small><h2>${t('匹配日过后','After Match Day')}</h2></div>${tree}
-      <div class="wl-pair rd-out">${lines.map((l,i)=>`<section><small>${i?lines[0].firstRound?t('没有这家','Without that job'):t('换个排法','A different list'):t('按你排的','Your order')}</small>
-        <p>${l.firstRound?t('第 '+l.choiceNo+' 志愿 · ','Choice '+l.choiceNo+' · ')+esc(l.firstRound):t('首轮落空，进入补录','No match → continuous')}</p>
+    const taken=({match:{lost}})=>{
+      const list=[...new Set(lost)],more=list.length-2;
+      return list.length?'<br>'+t('被别人抢先了：','Went to someone else first: ')+esc(list.slice(0,2).join(t('、',', ')))+(more>0?t(` 等 ${list.length} 家`,` and ${more} more`):''):'';
+    };
+    const how=({match:m})=>m.id===undefined?t('没匹配上，继续投下一轮','No match, on to the next cycle')
+      :m.status==='offer'?`Offer 1 + ${t('你填的','your')} ${m.mark} = ${1+m.mark}`:`Ranked + ${t('你填的','your')} ${m.mark}`;
+    $('main').innerHTML=`<div class="wl-center"><small>${originLabel(preview)}</small><h2>${t('匹配结果','Match results')}</h2></div>${tree}
+      <div class="wl-pair rd-out">${lines.map((l,i)=>`<section><small>${!i?t('按你填的','Your rankings'):lines[0].match.id===undefined?t('全填 1','Every job ranked 1'):t('没有这家','Without that job')}</small>
+        <p>${how(l)}${taken(l)}</p>
         ${destination(l.stats.work,i,true)}</section>`).join('')}</div>
-      <div class="wl-pair wl-buttons">${btn('reRank',t('重排','Rank again'))}${btn('keep',t('保存两条人生','Save both lives'),'gold')}</div>
-      <p class="wl-foot">${t('模拟雇主和时薪。保存后可继续任一分支。','Fictional jobs and pay. Save to play either life.')}</p>`;
+      <div class="wl-pair wl-buttons">${btn('reRank',t('重填','Rank again'))}${btn('keep',t('保存两条人生','Save both lives'),'gold')}</div>
+      <p class="wl-foot">${t('公司是虚构的，时薪参考学校公布的 2025 年数据。保存后可继续任一分支。','Fictional employers, with pay based on the university’s 2025 figures. Save to play either life.')}</p>`;
     d.scrollTop=0;
   }
   async function openOuting(id,n){
@@ -488,15 +501,6 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
     if(id==='rankPoint')openRank(selectedPoint)
     if(id==='runRank')runRank()
     if(id==='reRank'){drawRank();d.scrollTop=0}
-    if(/^(top|up|add|omit)-/.test(id)){
-      const [op,v]=id.split('-'),key=Number(v),i=order.indexOf(key);
-      if(op==='up'&&i>0)[order[i-1],order[i]]=[key,order[i-1]];
-      if(op==='top')order.unshift(...order.splice(i,1));
-      if(op==='omit')order.splice(i,1);
-      if(op==='add')order.push(key);
-      drawRank();
-      d.querySelector('[data-p="omit-'+key+'"],[data-p="add-'+key+'"]')?.focus({preventScroll:op!=='top'});
-    }
     if(id==='coop')openJobs()
     if(id==='personal')openJobs(true)
     if(id==='compareJobs')runJobs()
@@ -515,6 +519,10 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
   });
   d.addEventListener('change',e=>{
     const el=e.target;
+    if(el.dataset.mark!==undefined){
+      if(el.value==='')delete marks[el.dataset.mark];
+      else marks[el.dataset.mark]=Number(el.value);
+    }
     if(el.dataset.job!==undefined){
       const i=Number(el.dataset.job),v=Number(el.value)
       if(ids[1-i]===v)ids.reverse();else ids[i]=v

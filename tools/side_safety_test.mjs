@@ -5,7 +5,7 @@ import {detourSample,valid,RULES,replayHead,rankBoard,compareRanks,compareOuting
 const places=JSON.parse(readFileSync('proof/places.json'))
 const create=()=>createLife({seed:RULES.seed,perCohort:20,places})
 const sample=detourSample(false),h=sample.head,point={at:h.now,n:1}
-for(const [k,a,b] of [['rank',[0,0],null],['rank',[1,-1],null],['outing','link',5],['outing','spice',NaN],['outing','goose',-1],['outing','fake',0]]){
+for(const [k,a,b] of [['rank',[0,0],null],['rank',[1,-1],null],['rank',[1,11],'form'],['rank',[],'form'],['rank',[1,2.5],'form'],['outing','link',5],['outing','spice',NaN],['outing','goose',-1],['outing','fake',0]]){
   assert(!valid({...h,log:[...h.log,[h.now,k,a,b]]}))
 }
 const sim=await replayHead(create,h)
@@ -29,6 +29,7 @@ assert(!ranked.playerRank([8]))
 // With three applications the board is shorter, and a job that is not on it is refused.
 const short=await replayHead(create,{...r.head,log:r.head.log.slice(0,4)})
 assert(short.rankings().length<7&&!short.playerRank([7]))
+assert(!ranked.playerRank([1,1],'form')&&!ranked.playerRank([1,1,1,1,1,1,1,11],'form'))
 assert(ranked.playerRank([]))
 ranked.advance(7*24*3600)
 assert.equal(ranked.player.coop.stage,'continuous')

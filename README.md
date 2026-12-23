@@ -44,8 +44,8 @@
   </tr>
   <tr>
     <td valign="top">
-      <img src="docs/readme/ranking.jpg" alt="The ranking day screen: a numbered list of co-op jobs, one of them an offer">
-      <b>Ranking day.</b> Put your matches in order and see how it turns out, under simplified game rules.
+      <img src="docs/readme/ranking.jpg" alt="The ranking form: eight co-op jobs with the employer ranking, the pay and a menu for your own ranking">
+      <b>Ranking day.</b> Rank your co-op jobs 1 to 10 against the employers’ rankings. The lowest total matches first, as on WaterlooWorks. The other students are simulated.
     </td>
     <td valign="top">
       <img src="docs/readme/decade.jpg" alt="The first of three campus choices before the game jumps ahead ten years">
@@ -157,7 +157,7 @@ WatLife 是一款在浏览器里玩的非官方滑铁卢大学校园模拟游戏
 - **去上课**：在地图上看当天的路线，跟着走一遍，或者开车走一遍。
 - **查自己的课表**：填上每节课的时间和教学楼，看每个课间走不走得到。这一页不用进游戏就能用。
 - **同一个夏天，两份 Co-op**：一份多伦多的企业实习，一份校内研究，两条路各投一份，看各自走到哪。
-- **Ranking Day**：给匹配结果排序，看最后怎么配。规则是游戏里的简化版。
+- **Ranking Day**：照 WaterlooWorks 的规则，给每个岗位填 1 到 10，和雇主的排名相加，和最小的先匹配。其他同学的排名是模拟的。
 - **毕业十年后**：在校做三个选择，再快进十年。
 - **保存海报**：毕业纪念册和十年海报都可以保存。另外还有一个从 SLC 跑到 MC 的大鹅追人小游戏。
 

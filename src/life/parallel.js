@@ -1,5 +1,5 @@
 import {validReply} from './contacts.js';
-import {validRanks,validResult,alternative} from './detours.js';
+import {validRanks,validMarks,validResult,alternative} from './detours.js';
 // Each branch owns its inputs. Checkpoints reference a log prefix, including the
 // count for two decisions made while the clock is stopped. Never edit a v2 save.
 import {msg} from '../locale.js';
@@ -14,7 +14,7 @@ export function valid(head) {
   let prev=initial;
   for(const item of head.log){
     if(!Array.isArray(item)||!Number.isFinite(item[0])||item[0]<prev||item[0]>head.now||
-       (item[1]==='rank'&&!validRanks(item[2]))||(item[1]==='outing'&&!validResult(item[2],item[3]))||
+       (item[1]==='rank'&&!(item[3]==='form'?validMarks:validRanks)(item[2]))||(item[1]==='outing'&&!validResult(item[2],item[3]))||
        (item[1]==='bond'&&!validReply(item[2],item[3]))||
        (item[1]==='room'&&!/^[012]{3}$/.test(String(item[2])))||
        (item[1]==='campus'&&!['enable','exam','interview','move'].includes(item[2]))||
@@ -90,7 +90,7 @@ export function applyAction(life,[,kind,a,b]){
   else if(kind==='do'){
     const slot=typeof b==='string' && /^(?:选修|Elective) (\S+)$/.exec(b);
     life.playerDo(a,slot?msg("选修 {1}",slot[1]):b);
-  }else if(kind==='rank')life.playerRank(a);
+  }else if(kind==='rank')life.playerRank(a,b);
   else if(kind==='outing')life.playerOuting(a,b);
   else if(kind==='bond')life.playerReply(a,b);
   else if(kind==='quiz')life.playerQuiz(a);
@@ -162,7 +162,7 @@ export function summary(life){
   if(!p)return null;
   const stats=life.lifeStats(),c=p.coop,last=p.transcript.at(-1);
   return {...(p._contacts?{contacts:life.contacts().filter(c=>c.history.length)}:{}),makeup:p._makeup.map(c=>c.code.replace(/^选修 /,'Elective ')),program:p.program,level:p.level,home:p.home,status:p.status,stage:c.stage,
-    work:p.status==='coop'&&c.job?{employer:c.job.employer,role:c.job.role,city:c.job.city,research:!!c.job.research,hourly:stats.hourly}:null,
+    work:p.status==='coop'&&c.job?{employer:c.job.employer,role:c.job.role,city:c.job.city,research:!!c.job.research,hourly:stats.hourly,currency:stats.currency}:null,
     employer:c.job?.employer,credits:c.credits,applications:c.applications,interviews:c.interviews,
     friends:stats.friendCount,money:stats.money,health:stats.health,energy:Math.round(p.energy*100),
     stress:Math.round(p.stress*100),avg:p.cumAvg,term:last?.termId,
@@ -272,9 +272,9 @@ export function detourSample(ranking){
   h.now=initial;
   if(ranking){
     h.now=Date.parse('2027-03-08T09:00:00Z');
-    // Lin applies widely, in this order. Eight interviews reach the board, four with an open spot.
-    for(const id of [608100,608103,608120,608105,608104,608109,608111,608107,608106,608101,608110,608118,608108,608102])
-      h.log.push([Date.parse('2027-01-13T07:00:00Z'),'job',id,null]);
+    // Lin applies to twelve postings, in this order, and eight interviews reach the form.
+    for(const id of [608104,608118,608107,608108,608120,608102,608111,608110,608109,608101,608106,608103])
+      h.log.push([Date.parse('2027-01-13T13:00:00Z'),'job',id,null]);
   }
   return line;
 }
@@ -284,25 +284,27 @@ export async function rankBoard(create,line,point,signal){
   if(!jobs.length)throw Error('closed');
   return {line,point:{...point,kind:'rank'},jobs,until:sim.term.next+DAY*8+9*60*MIN};
 }
-export async function compareRanks(create,board,order,signal,progress){
-  if(!order.length||!validRanks(order)||!order.every(id=>board.jobs.some(j=>j.id===id)))throw Error('rank');
+// `marks` is the ranking form: one entry per interview, 1 to 10, or 0 for Not Interested.
+export async function compareRanks(create,board,marks,signal,progress){
+  const eligible=board.jobs.filter(j=>j.status!=='none').map(j=>j.id);
+  if(!validMarks(marks)||!eligible.length||eligible.some(id=>marks[id]===undefined))throw Error('rank');
   const lines=[];
-  let ids=order;
+  let form=marks;
   while(lines.length<2){
     const l=fork(board.line,board.point,'');
     l.choice='rank';
-    l.head.log.push([board.point.at,'rank',ids.slice(),null]);
+    l.head.log.push([board.point.at,'rank',form.slice(),'form']);
     l.head.now=board.until;
     const sim=await replayHead(create,l.head,signal,f=>progress?.(lines.length,f));
     l.stats=summary(sim);
-    const hit=sim.player._rankResult?.id??null;
-    l.posting=board.jobs.find(j=>j.id===(hit??ids[0]));
-    l.firstRound=sim.player._rankResult?.employer||null;
-    l.choiceNo=ids.indexOf(hit)+1;
+    const {id=null,lost=[]}=sim.player._rankResult||{};
+    l.posting=board.jobs.find(j=>j.id===id);
+    l.match=id===null?{lost}:{lost,id,mark:form[id],status:l.posting.status};
     lines.push(l);
-    // The other life leaves out the job this one matched, so the two never share it.
-    const rest=hit===null?[]:order.filter(id=>id!==hit);
-    ids=rest.length?rest:board.jobs.map(j=>j.id).filter(id=>!order.includes(id));
+    // The other life is not interested in the job this one matched, so the two never share it.
+    // With no match, or nothing else ranked, it ranks every other job 1.
+    const rest=form.map((n,i)=>i===id?0:n);
+    form=id!==null&&eligible.some(i=>rest[i])?rest:rest.map((n,i)=>i!==id&&eligible.includes(i)?1:0);
   }
   return lines;
 }

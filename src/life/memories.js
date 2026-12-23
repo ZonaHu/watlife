@@ -37,7 +37,7 @@ export function memories(life,log){
   if(kind==='outing'){
    const label=names[id]+' · '+outcome(id,n,EN)
    add(termOf(at),t('课间','Between classes'),label,label)
-  }else if(kind==='rank')add(termOf(at),'WaterlooWorks',t('交了志愿表','Submitted my rankings'),'Ranking Day')
+  }else if(kind==='rank')add(termOf(at),'WaterlooWorks',t('提交了排名','Submitted my rankings'),'Ranking Day')
  }
  if(!collect.length&&p.transcript.length){
    const code=p.transcript[0].courses[0]?.code

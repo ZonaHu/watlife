@@ -15,7 +15,7 @@ export function destination(job,i,result=false){
       <strong>${esc(job?.employer||t('这学期没有拿到实习','No placement this term'))}</strong>
       <div>${esc(job?.role||t('可以退回投递日重选','Try another posting'))}</div>
       ${!result?`<small>${esc(city)}</small>`:''}
-      ${result&&job?.hourly?`<small>CAD $${job.hourly} / ${t('小时','hr')}</small>`:''}
+      ${result&&job?.hourly?`<small>${job.currency||'CAD'} $${job.hourly.toFixed(2)} / ${t('小时','hr')}</small>`:''}
     </div>
   </article>`
 }
