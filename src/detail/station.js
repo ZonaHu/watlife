@@ -462,7 +462,7 @@ export function buildStation(data, sim, clip) {
       const y = out > 0 ? PLATFORM_Y * (1 - clamp(out / rampL, 0, 1)) : PLATFORM_Y;
       const moving = a.state === 'walk' && a.wait <= 0;
       if(out<0)feet.setMatrixAt(feet.count++,contact.makeTranslation(W.x,y+.032,W.z));
-      people.put(a.i, W.x, y + (a.state === 'sit' ? 0.02 : 0), W.z, a.hd + theta, moving ? a.ph : a.ph + sim.time * 0.6, moving ? 0.55 : 0.05, a.state === 'sit' ? 1 : 0, a.scale);
+      people.put(a.i, W.x, y + (a.state === 'sit' ? 0.02 : 0), W.z, a.hd + theta, moving ? a.ph : a.ph + sim.time * 0.6, moving ? 0.55 : 0.05, a.state === 'sit' ? 1 : 0, a.scale, 0.02);
     }
     feet.instanceMatrix.needsUpdate=true;
     people.mesh.count=end;

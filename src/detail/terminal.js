@@ -64,7 +64,7 @@ export function buildTerminal(data, zone, sim, clip) {
       const sit = i < 2 && rnd() < 0.6;
       const w = sit ? W(-side * 0.3, -0.8 + i * 1.2) : W(side * (0.2 + rnd() * 0.9), (rnd() - 0.5) * 7);
       people.dress(np, rnd, sit ? 0.2 : 0.6);
-      people.put(np++, w[0], y + (sit ? 0.1 : 0), w[1], Math.atan2(ax, az) + side * Math.PI / 2 + (sit ? 0 : (rnd() - 0.5)), rnd() * 6, sit ? 0 : 0.04, sit ? 1 : 0, 1.02 + rnd() * 0.12);
+      people.put(np++, w[0], y + (sit ? 0.1 : 0), w[1], Math.atan2(ax, az) + side * Math.PI / 2 + (sit ? 0 : (rnd() - 0.5)), rnd() * 6, sit ? 0 : 0.04, sit ? 1 : 0, 1.02 + rnd() * 0.12, 0.1);
     }
     // a bus waiting at every other bay, showing one of the stop's routes
     if (bay && routes.length && si % 2 === 0) {
