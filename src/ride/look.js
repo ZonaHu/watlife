@@ -258,7 +258,9 @@ const ROOM = `
     else c = vec3(.25,.26,.28) * (.93 + .07 * step(.03, fract(h.x / 1.2)));
     vec3 tone = vec3(1.,.87,.68); float fall = 1. / (1. + h.z * .16);
     vec3 col = c * mix(vec3(.62,.70,.80) * fall * uDay * .80 + tone * .10, tone * (.50 + .16 * h.y / fh) + vec3(.014,.018,.030), uNightK) + tone * lamp * mix(.4, 2.2, uNightK);
-    return mix(col, min(textureCube(uSky, V).rgb, vec3(2.)) * .82 + tone * .035 * uNightK, open);
+    // looking down through both windows there is ground behind them, darker than the haze at the bottom of the sky picture
+    vec3 beyond = min(textureCube(uSky, V).rgb, vec3(2.)) * mix(vec3(.82), vec3(.30,.37,.36), smoothstep(0., .06, -V.y));
+    return mix(col, beyond + tone * .035 * uNightK, open);
   }
   /** Glass over a room: the room, tinted, under a reflection of the sky and tree line. */
   vec3 pane(vec3 P, vec3 N, vec3 inside, vec3 tint, float base){

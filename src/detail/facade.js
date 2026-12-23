@@ -46,6 +46,8 @@ const C = (h) => new THREE.Color(h);
 const STYLES = {
   // white fritted glass with pale bands over a dark podium (the newer engineering buildings)
   frit: { wall: '#dfe3e6', band: '#eef0f1', mull: '#c2c8ce', glass: '#5c7c92', bay: 1.5, sill: 1.0, head: 0.3, pier: 0.1, lit: 0.5, podium: '#353b43', roof: '#6d737b' },
+  // glass bridge with thin pale mullions, a pale roof edge and a dark underside
+  skybridge: { wall: '#dfe3e6', base: '#46525c', band: '#eef0f1', mull: '#cdd4d8', glass: '#5c7c86', bay: 1.5, sill: 0.35, head: 0.3, pier: 0.07, lit: 1, glow: [.045, .085, .092], roof: '#8d949b' },
   // tan block with dark horizontal bands (Davis Centre wings)
   tan: { wall: '#cbb68c', band: '#857d6c', mull: '#57626a', glass: '#2f444e', bay: 2.6, sill: 1.05, head: 0.7, pier: 0.5, lit: 0.42, roof: '#5d6166', stripes: true },
   // teal-framed curtain wall (Davis Centre great hall)
@@ -58,8 +60,10 @@ const STYLES = {
 const WARM = [[1.0, 0.82, 0.55], [1.0, 0.9, 0.7], [0.95, 0.74, 0.46]];
 const COOL = [[0.86, 0.93, 1.0], [1.0, 0.95, 0.84], [0.8, 0.9, 1.0]];
 
-function styleFor(b, root) {
+function styleFor(b, root, link) {
   const ref = root.sn || root.r || '';
+  // The map counts the curved bridge from E5 and E7 as a part of E3, but it is glass like its other end; so is the one to E6
+  if (link && (root.r === 'E3' || root.r === 'PSE')) return 'skybridge';
   if (root.r === 'SLC') return 'curtain';
   if (root.r === 'PAC' || root.r==='V1' || root.r==='UWP' || / Court$/.test(root.n)) return 'brick';
   if (ref === 'STC') return 'frit';
@@ -108,7 +112,7 @@ export function buildFacades(data, ids, clip) {
     if (!ids.has(rootIdx)) return;
     const root = B[rootIdx];
     if (b.parts && (partArea.get(i) || 0) > 0.6 * b.a) return;
-    const st = STYLES[styleFor(b, root)];
+    const link = linkWidth(b, B), st = STYLES[styleFor(b, root, link)];
     const isDC = (root.sn || root.r) === 'DC';
     const ring = unflat(b.p);
     const sgn = signedArea(ring) > 0 ? 1 : -1;
@@ -117,8 +121,8 @@ export function buildFacades(data, ids, clip) {
     const vault = isDC && b.mat === 'glass' && b.roof === 'round';
     const top = vault ? b.mh + Math.max(4.5, height * 0.58) : b.h;
     const nlv = Math.max(1, Math.min(Math.round(b.lv) || 1, Math.round((top - b.mh) / 3.9)));
-    const fh = (top - b.mh) / nlv, link = linkWidth(b, B);
-    const cWall = C(st.wall), cBand = C(st.band), cMull = C(st.mull), cGlass = C(st.glass), cRoof = C(st.roof), cPod = st.podium ? C(st.podium) : null;
+    const fh = (top - b.mh) / nlv;
+    const cWall = C(st.wall), cBand = C(st.band), cMull = C(st.mull), cGlass = C(st.glass), cRoof = C(st.roof), cPod = st.podium ? C(st.podium) : null, cBase = st.base ? C(st.base) : null;
     const tones = st.warm ? WARM : COOL;
     // jitter the wall colour a touch per volume so adjoining parts read apart
     const j = 0.94 + rnd() * 0.1;
@@ -140,7 +144,7 @@ export function buildFacades(data, ids, clip) {
         const sill = glazed ? Math.min(ground ? 0.35 : st.sill, fh * 0.45) : fh, head = glazed ? Math.min(st.head, fh * 0.3) : 0;
         const col = ground && cPod ? cPod : cWall;
         // spandrel below the glass and the band above it
-        W.obox(mx - nx * 0.15, yb + sill / 2, mz - nz * 0.15, 0.15, sill / 2, len / 2, yaw, col);
+        W.obox(mx - nx * 0.15, yb + sill / 2, mz - nz * 0.15, 0.15, sill / 2, len / 2, yaw, cBase || col);
         if (!glazed) continue;
         W.obox(mx - nx * 0.12, yb + fh - head / 2, mz - nz * 0.12, 0.17, head / 2, len / 2, yaw, st.stripes && !ground ? cBand : col);
         const y0 = yb + sill, y1 = yb + fh - head;
@@ -167,7 +171,7 @@ export function buildFacades(data, ids, clip) {
             if ((bi+l)%3===0)panel(u+span*.14,y0+.64,span*.24,.66,cMull);
             if ((bi+l)%4===1)panel(u-span*.29,y0+.47,span*.15,.33,cBand);
           }
-          G.quad([ox + ux * a0, y0, oz + uz * a0], [ox + ux * a1, y0, oz + uz * a1], [ox + ux * a1, y1, oz + uz * a1], [ox + ux * a0, y1, oz + uz * a0], [nx, 0, nz], cGlass, on ? [tone[0] * k2 * 1.54, tone[1] * k2 * .91, tone[2] * k2 * .56] : ZERO3, [yb, fh, 1 + i * 7 + k * 3 + l + link / 10]);
+          G.quad([ox + ux * a0, y0, oz + uz * a0], [ox + ux * a1, y0, oz + uz * a1], [ox + ux * a1, y1, oz + uz * a1], [ox + ux * a0, y1, oz + uz * a0], [nx, 0, nz], cGlass, !on ? ZERO3 : st.glow ? st.glow.map((v) => v * (.7 + k2 * .5)) : [tone[0] * k2 * 1.54, tone[1] * k2 * .91, tone[2] * k2 * .56], [yb, fh, 1 + i * 7 + k * 3 + l + link / 10]);
           // a transom halfway up tall glazing
           if (y1 - y0 > 2.6) W.obox(mx + ux * (t + bw / 2) - nx * 0.1, (y0 + y1) / 2, mz + uz * (t + bw / 2) - nz * 0.1, 0.16, 0.04, bw / 2, yaw, cMull);
         }
@@ -267,6 +271,11 @@ export function buildFacades(data, ids, clip) {
       if (!dcInfo || b.a > dcInfo.area) dcInfo = { area: b.a, ring, axis: [axx, axz], centre: [cx0, cz0], u0, u1, v0, v1, top, yAt, world };
     } else {
       fillPolygon(WT.gb, ring, b.holes.map(unflat), top, cRoof, { glow: ZERO3, pane: NO_PANE });
+      if (cBase) { // the underside of a bridge, seen from the street
+        const gb = WT.gb, at = gb.n;
+        for (const p of ring) gb.vert(p[0], b.mh + 0.03, p[1], 0, -1, 0, cBase, { glow: ZERO3, pane: NO_PANE });
+        for (const t of THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p[0], p[1])), [])) gb.tri(at + t[0], at + t[1], at + t[2]);
+      }
       // Small runs of pitched rooflights aligned with the long axis. Keep
       // them on solid roof, split runs at a courtyard or a stepped edge.
       const dormers=[];
