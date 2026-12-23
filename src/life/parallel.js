@@ -272,7 +272,9 @@ export function detourSample(ranking){
   h.now=initial;
   if(ranking){
     h.now=Date.parse('2027-03-08T09:00:00Z');
-    for(const id of [608102,608103,608118])h.log.push([Date.parse('2027-01-11T07:00:00Z'),'job',id,null]);
+    // Lin applies widely, in this order. Eight interviews reach the board, four with an open spot.
+    for(const id of [608100,608103,608120,608105,608104,608109,608111,608107,608106,608101,608110,608118,608108,608102])
+      h.log.push([Date.parse('2027-01-13T07:00:00Z'),'job',id,null]);
   }
   return line;
 }
@@ -284,19 +286,23 @@ export async function rankBoard(create,line,point,signal){
 }
 export async function compareRanks(create,board,order,signal,progress){
   if(!order.length||!validRanks(order)||!order.every(id=>board.jobs.some(j=>j.id===id)))throw Error('rank');
-  const other=board.jobs.find(j=>j.id!==order[0]);
-  const alt=order.length>1?[order[1],order[0],...order.slice(2)]:other?[other.id]:[];
   const lines=[];
-  for(const ids of [order,alt]){
+  let ids=order;
+  while(lines.length<2){
     const l=fork(board.line,board.point,'');
     l.choice='rank';
-    l.posting=board.jobs.find(j=>j.id===ids[0]);
     l.head.log.push([board.point.at,'rank',ids.slice(),null]);
     l.head.now=board.until;
     const sim=await replayHead(create,l.head,signal,f=>progress?.(lines.length,f));
     l.stats=summary(sim);
+    const hit=sim.player._rankResult?.id??null;
+    l.posting=board.jobs.find(j=>j.id===(hit??ids[0]));
     l.firstRound=sim.player._rankResult?.employer||null;
+    l.choiceNo=ids.indexOf(hit)+1;
     lines.push(l);
+    // The other life leaves out the job this one matched, so the two never share it.
+    const rest=hit===null?[]:order.filter(id=>id!==hit);
+    ids=rest.length?rest:board.jobs.map(j=>j.id).filter(id=>!order.includes(id));
   }
   return lines;
 }

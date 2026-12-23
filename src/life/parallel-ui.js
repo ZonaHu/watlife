@@ -286,12 +286,13 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
       return `<div class="rd-row" data-active="${i===0}">
         <div><b>${i<0?'–':i+1}</b><span class="${j.offer?'firm':''}">${j.offer?'Offer':'Ranked'}</span></div>
         <strong>${esc(j.employer)}</strong><small>${esc(j.city)} · ${esc(j.role)}</small>
-        <div>${i>0?btn('up-'+id,t('↑ 上移','↑ Move up')):''}${i<0?btn('add-'+id,t('加入志愿','Include')):btn('omit-'+id,t('不排','Not interested'))}</div></div>`;
+        <div>${i>0?btn('top-'+id,t('设为首选','First pick')):''}${i>1?btn('up-'+id,t('↑ 上移','↑ Up')):''}${i<0?btn('add-'+id,t('加入志愿','Include')):btn('omit-'+id,t('不排','Not interested'))}</div></div>`;
     }).join('');
-    const note=order.length>1?t('另一条人生交换前两名。','The other life swaps your top two.'):jobs.length>1?t('另一条人生只选另一家。','The other life picks a different employer.'):t('另一条人生放弃首轮。','The other life skips this round.');
+    const note=jobs.length>1?t('另一条人生去掉你匹配到的那家，看看会去哪。','The other life leaves out the job you match, to see where you would go instead.'):t('另一条人生放弃首轮。','The other life skips this round.');
+    const few=ranking.line.id&&jobs.length<3?t('下学期多投几家，能排的就多了。','Apply to more jobs next term and you will have more to rank.'):'';
     $('main').innerHTML=`<div class="wl-center"><small>${originLabel(ranking)}</small><h2>WaterlooWorks · Ranking Day</h2></div>
       <p class="wl-foot">${t('游戏简化规则。Offer 有位，Ranked 要等空位。按志愿顺序匹配，没排上的岗位不考虑。','Game rules. Offers have a spot. Ranked jobs need an opening. Only listed choices count, in order.')}</p>
-      <section class="rd-board">${rows}</section><p class="wl-foot" role="status">${order.length?note:t('至少选一家。','Include at least one job.')}</p>
+      <section class="rd-board">${rows}</section><p class="wl-foot" role="status">${order.length?note:t('至少选一家。','Include at least one job.')}${few?'<br>'+few:''}</p>
       ${order.length?btn('runRank',t('揭晓两条人生','Reveal both matches'),'gold wide'):''}
       ${btn('coop',t('回到投递体验','Application stories'),'wide')}`;
   }
@@ -311,8 +312,8 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
     surface='rank';
     const {lines}=preview;
     $('main').innerHTML=`<div class="wl-center"><small>${originLabel(preview)}</small><h2>${t('匹配日过后','After Match Day')}</h2></div>${tree}
-      <div class="wl-pair rd-out">${lines.map((l,i)=>`<section><small>${t('首选','First pick')} · ${esc(l.posting?.employer||t('放弃','Pass'))}</small>
-        <p>${l.firstRound?t('首轮 · ','Round 1 · ')+esc(l.firstRound):t('首轮落空，进入补录','No match → continuous')}</p>
+      <div class="wl-pair rd-out">${lines.map((l,i)=>`<section><small>${i?lines[0].firstRound?t('没有这家','Without that job'):t('换个排法','A different list'):t('按你排的','Your order')}</small>
+        <p>${l.firstRound?t('第 '+l.choiceNo+' 志愿 · ','Choice '+l.choiceNo+' · ')+esc(l.firstRound):t('首轮落空，进入补录','No match → continuous')}</p>
         ${destination(l.stats.work,i,true)}</section>`).join('')}</div>
       <div class="wl-pair wl-buttons">${btn('reRank',t('重排','Rank again'))}${btn('keep',t('保存两条人生','Save both lives'),'gold')}</div>
       <p class="wl-foot">${t('模拟雇主和时薪。保存后可继续任一分支。','Fictional jobs and pay. Save to play either life.')}</p>`;
@@ -487,13 +488,14 @@ export function mountParallel({future,startTrace,whereText,input,book,life,days,
     if(id==='rankPoint')openRank(selectedPoint)
     if(id==='runRank')runRank()
     if(id==='reRank'){drawRank();d.scrollTop=0}
-    if(/^(up|add|omit)-/.test(id)){
+    if(/^(top|up|add|omit)-/.test(id)){
       const [op,v]=id.split('-'),key=Number(v),i=order.indexOf(key);
       if(op==='up'&&i>0)[order[i-1],order[i]]=[key,order[i-1]];
+      if(op==='top')order.unshift(...order.splice(i,1));
       if(op==='omit')order.splice(i,1);
       if(op==='add')order.push(key);
       drawRank();
-      d.querySelector('[data-p="omit-'+key+'"],[data-p="add-'+key+'"]')?.focus({preventScroll:true});
+      d.querySelector('[data-p="omit-'+key+'"],[data-p="add-'+key+'"]')?.focus({preventScroll:op!=='top'});
     }
     if(id==='coop')openJobs()
     if(id==='personal')openJobs(true)

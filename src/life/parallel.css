@@ -164,16 +164,22 @@ body:not(.arriving) #game #wl-launch:not([hidden]){display:flex}
 #wl-dialog .rd-out p{color:var(--a);margin:5px 0 12px}
 #wl-dialog .rd-out section+section p{color:var(--b)}
 #wl-dialog .rd-out .wl-art{height:clamp(90px,18vh,145px)}
-@media(max-width:570px){#wl-dialog .rd-row{padding:10px;gap:3px}#wl-dialog .rd-row button{min-height:44px;padding:4px 12px}#wl-dialog .rd-out p{font-size:12px}}
+#wl-dialog .rd-row button{white-space:nowrap;padding-inline:11px}
+@media(max-width:570px){
+ #wl-dialog .rd-row{display:grid;grid-template-columns:52px 1fr;padding:10px;gap:3px 8px}
+ #wl-dialog .rd-row>div:first-child{grid-row:1/3;flex-direction:column;align-items:start;gap:3px;font-size:11px}
+ #wl-dialog .rd-row>div:last-child{grid-column:1/-1;padding-top:2px}
+ #wl-dialog .rd-row button{min-height:44px;padding:4px 12px}
+ #wl-dialog .rd-out p{font-size:12px}
+}
 #wl-dialog .rd-board{margin:10px auto}
 #wl-dialog .rd-out{grid-template-rows:auto auto auto}
 #wl-dialog .rd-out>section{display:grid;grid-template-rows:subgrid;grid-row:1/4;gap:3px}
 #wl-dialog .rd-out .wl-work-info{display:flex;flex-direction:column;align-items:center}
 #wl-dialog .rd-out .wl-work-info small{margin-top:auto}
 @media(max-width:570px) and (max-height:700px){
- #wl-dialog .rd-row{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;padding:8px}
- #wl-dialog .rd-row>div:first-child{grid-row:1/3;flex-direction:column;align-items:start;justify-content:start;gap:3px;font-size:11px}
- #wl-dialog .rd-row>div:last-child{grid-column:1/-1;padding-top:0}
+ #wl-dialog .rd-row{padding:8px}
+ #wl-dialog .rd-row>div:last-child{padding-top:0}
  #wl-dialog .rd-board{margin:6px auto;gap:5px}
  #wl-dialog .rd-out .wl-job .wl-art{height:90px}
  #wl-dialog .wl-pane:has(.rd-board) .wl-center h2{font-size:17px}

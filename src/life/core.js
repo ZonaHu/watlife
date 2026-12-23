@@ -1270,7 +1270,7 @@ export function createLife(opts = {}) {
             matchStudent(s,hit.employer,s._ivs[hit.id].app||hit);
             got++;
           }else s.coop.stage='continuous';
-          s._rankResult={term:T.id,employer:hit?.employer||null};
+          s._rankResult={term:T.id,id:hit?hit.id:null,employer:hit?.employer||null};
           for(const a of s.coop.apps)if(['interview','applied'].includes(a.status))a.status='closed';
           continue;
         }

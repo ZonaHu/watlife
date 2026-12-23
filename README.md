@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td valign="top">
-      <img src="docs/readme/ranking.jpg" alt="The ranking day screen with one ranked job and one offer">
+      <img src="docs/readme/ranking.jpg" alt="The ranking day screen: a numbered list of co-op jobs, one of them an offer">
       <b>Ranking day.</b> Put your matches in order and see how it turns out, under simplified game rules.
     </td>
     <td valign="top">
