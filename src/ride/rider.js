@@ -20,7 +20,7 @@ export function buildRider(scene, { fine = true } = {}) {
   const root = new THREE.Group(), lean = new THREE.Group(); root.add(lean); scene.add(root); root.name = 'rider';
   const mat = (color, rough = .8, metal = 0, extra = {}) => dress(new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra }), { key: 'rider', form: true });
   const M = {
-    jacket: cloth('#d99a1e', .72), sleeve: cloth('#d99a1e', .72), cuff: cloth('#262b35', .9), pants: cloth('#2b3342', .92), shin: cloth('#2b3342', .92), glove: cloth('#23272f', .8), skirt: cloth('#2b3342', .92, { side: THREE.DoubleSide }), pack: cloth('#22324b', .88),
+    jacket: cloth('#e2d9c7', .72), sleeve: cloth('#e2d9c7', .72), cuff: cloth('#cfc5b2', .9), pants: cloth('#46607f', .92), shin: cloth('#46607f', .92), glove: cloth('#23272f', .8), skirt: cloth('#2b3342', .92, { side: THREE.DoubleSide }), pack: cloth('#5d4633', .88),
     skin: mat('#c99572', .58), hair: strands('#2b1d15'), vent: mat('#1d2126', .6), strap: mat('#cfd6dd', .35), saddle: mat('#5b3a26', .6), hat: mat('#9c3327', .85),
   };
   const add = (parent, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
@@ -33,7 +33,7 @@ export function buildRider(scene, { fine = true } = {}) {
     fragmentShader: 'varying vec2 q; uniform float uBike; float dab(vec2 c, vec2 r){ return exp(-dot((q - c) / r, (q - c) / r)); } void main(){ float a = uBike > .5 ? max(max(dab(vec2(0., -.5), vec2(.045, .13)), dab(vec2(0., .55), vec2(.045, .13))) * .75, dab(vec2(0.), vec2(.20, .62)) * .42) : dab(vec2(0.), vec2(.20, .20)) * .5; gl_FragColor = vec4(0., 0., 0., a); }' }));
   shade.position.y = .012; shade.renderOrder = 3; root.add(shade);
   const lamp = new THREE.SpotLight('#ffe6c4', 0, 34, .40, 1, 1.35); lamp.position.set(0, .95, .45); lamp.target.position.set(0, -.2, 12); lean.add(lamp, lamp.target); // not on the bike: hiding a light makes every material compile again
-  const red = new THREE.PointLight('#ff2a18', 0, 3.2, 1.8); red.position.set(0, .75, -.95); lean.add(red);
+  const red = new THREE.PointLight('#ff2a18', 0, 3.2, 1.8); lean.add(red);
 
   // ---- rider
   const body = new THREE.Group(); lean.add(body);
@@ -79,7 +79,8 @@ export function buildRider(scene, { fine = true } = {}) {
   style(hats, 3, (g) => add(g, new THREE.LatheGeometry([[.205, -.045], [.200, -.032], [.140, .035], [.128, .105], [.108, .128], [0, .134]].map(([x, y]) => new THREE.Vector2(x, y)), 30).scale(.97, 1, 1.05), M.hat, 0, .035, -.012, -.08));
   style(hats, 4, (g) => add(g, new THREE.TorusGeometry(.131, .008, 8, 40, 3.3).rotateZ(-.08).scale(.97, 1.03, 1), M.hat, 0, .004, .005, -.25));
   style(hats, 5, (g) => { add(g, new THREE.TorusGeometry(.131, .007, 8, 40, 3.3).rotateZ(-.08).scale(.97, 1.03, 1), M.hat, 0, .004, .005, -.25); for (const x of [-1, 1]) add(g, new THREE.ConeGeometry(.034, .062, 4).scale(1, 1, .5), M.hat, x * .066, .142, -.028, -.2, 0, x * -.32); });
-  const hood = new THREE.Group(); hood.visible = false; torso.add(hood); sew([new THREE.TorusGeometry(.086, .034, 12, 30).rotateX(Math.PI / 2 + .28).scale(1.12, 1, 1.05).translate(0, .572, -.030), new THREE.SphereGeometry(.092, 20, 16).scale(1.12, .92, .60).translate(0, .515, -.118)], M.jacket, hood, .7);
+  const hood = new THREE.Group(); torso.add(hood); // part of the cycling outfit; wear() decides for everyone else
+  sew([new THREE.TorusGeometry(.086, .034, 12, 30).rotateX(Math.PI / 2 + .28).scale(1.12, 1, 1.05).translate(0, .572, -.030), new THREE.SphereGeometry(.092, 20, 16).scale(1.12, .92, .60).translate(0, .515, -.118)], M.jacket, hood, .7);
   // a skirt that goes round both thighs, wherever they are
   const RING = 44, DROP = 12, skirtG = new THREE.CylinderGeometry(.16, .24, .40, RING, DROP, true); skirtG.setAttribute('rest', new THREE.BufferAttribute(new Float32Array(skirtG.attributes.position.count * 4), 4));
   { const p = skirtG.attributes.position, q = skirtG.attributes.rest; for (let i = 0; i < p.count; i++) q.setXYZW(i, p.getX(i), p.getY(i), p.getZ(i), .55); }
@@ -144,6 +145,7 @@ export function buildRider(scene, { fine = true } = {}) {
     /** Wear a student's outfit (the same keys as in the dressing room). */
     wear(look) {
       for (const [m, hex] of [['jacket', look.topCol], ['pants', look.bottomCol], ['skin', look.skin], ['hair', look.hairCol], ['pack', look.bagCol], ['hat', look.hatCol], ['glove', look.skin], ['skirt', look.bottomCol], ['sleeve', look.top === 2 ? look.skin : look.topCol], ['shin', look.bottom ? look.skin : look.bottomCol]]) if (hex) M[m].color.set(hex);
+      M.cuff.color.set('#262b35');
       arms.forEach((A) => { A.dress(look.top === 2); A.end.userData.cuff.visible = look.top !== 2; }); legs.forEach((L) => L.dress(!!look.bottom, look.bottom === 2)); hood.visible = look.top === 1; skirt.visible = look.bottom === 2; if (skirt.visible) M.pants.color.copy(M.skin.color);
       hel.visible = chin2.visible = goose.visible = false; under.visible = true; pack.visible = look.bag === 1; for (const o of straps) o.visible = pack.visible; specs.visible = !!look.glasses;
       const hat = look.hat || 0, flat = hat && hat < 4 && (look.hair === 3 || look.hair === 5); // a bun or curls do not fit under a hat
@@ -154,7 +156,8 @@ export function buildRider(scene, { fine = true } = {}) {
     /** state: { riding, speed, turn, dt, night } */
     pose({ riding, speed, turn, dt, night }) {
       breathe += dt; bike.visible = riding; body.visible = shade.visible = true; shade.material.uniforms.uBike.value = riding ? 1 : 0;
-      lamp.position.set(0, .95, .45); lamp.intensity = riding ? 60 * night * night : 0; red.position.set(0, .75, -.95); red.intensity = riding ? .3 * night : 0; tail.color.setRGB(1 + 5 * night, .05 + .12 * night, .03 + .08 * night); beam.color.setScalar(.8 + 5 * night);
+      lamp.position.set(0, .95, .45); lamp.intensity = riding ? 60 * night * night : 0; red.position.set(0, .35, -1.05); red.intensity = riding ? .12 * night : 0; // low, so that it colours the ground and not a light jacket
+      tail.color.setRGB(1 + 5 * night, .05 + .12 * night, .03 + .08 * night); beam.color.setScalar(.8 + 5 * night);
       if (riding) {
         const w = speed / R * dt; back.rotation.x += w; front.rotation.x += w; spin += Math.abs(speed) > .3 ? w * .42 : 0; crank.rotation.x = spin; for (const p of pedals) p.rotation.x = -spin;
         lean.rotation.z += (-turn * Math.min(1, speed / 6) * .26 - lean.rotation.z) * Math.min(1, dt * 6);
