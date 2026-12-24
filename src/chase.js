@@ -31,11 +31,11 @@ export function chase({screen,find,t,day,finish,onStop,round}){
     <svg class="track" viewBox="0 0 340 390" aria-label="${t('三条跑道，点击换道','Three lanes. Tap to switch.')}">${campus}
     ${Array.from({length:8},()=>'<g data-tree>'+tree+'</g>').join('')}
     <g data-cone>${cone}</g><g data-tie>${tie}</g><g data-hero>${runner}</g><g data-bird>${goose}</g>
-    <g data-honk visibility="hidden" transform="translate(185 311)"><rect width="74" height="27" rx="12" fill="#fff9e7"/><text x="37" y="18" fill="#172d39" font-size="14" text-anchor="middle" font-weight="bold">HONK!</text></g></svg>
+    <g data-honk visibility="hidden"><rect width="74" height="27" rx="12" fill="#fff9e7"/><text x="37" y="18" fill="#172d39" font-size="14" text-anchor="middle" font-weight="bold">HONK!</text></g></svg>
     <div class="ch-lanes">${[t('左','Left'),t('中','Middle'),t('右','Right')].map((l,i)=>`<button data-lane="${i}">${l}</button>`).join('')}</div>
     <div role="status">${t('点跑道或按 ← →。捡领带，撞两次路锥会被鹅追上。','Tap a lane or use ← →. Collect ties. Two cones and the goose gets you.')}</div>
     <div class="ch-controls"><label><input type="checkbox" ${easy?'checked':''}>${t('慢速','Slow')}</label><button data-start class="action">${t('跑去上课','Run to class')}</button></div></div>`);
-  const root=find('.chase'),svg=find('.track'),hero=find('[data-hero]'),bird=find('[data-bird]'),wings=find('[data-wings]'),coneEl=find('[data-cone]'),tieEl=find('[data-tie]'),feet=root.querySelectorAll('[data-foot]'),trees=root.querySelectorAll('[data-tree]');
+  const root=find('.chase'),svg=find('.track'),hero=find('[data-hero]'),bird=find('[data-bird]'),honk=find('[data-honk]'),wings=find('[data-wings]'),coneEl=find('[data-cone]'),tieEl=find('[data-tie]'),feet=root.querySelectorAll('[data-foot]'),trees=root.querySelectorAll('[data-tree]');
   const slow=find('input'),pause=find('[data-pause]'),status=find('[role=status]'),start=find('[data-start]'),progress=find('[data-progress]');
   const buttons=[...root.querySelectorAll('[data-lane]')];
   let x=1,lane=1,hits=0,ties=0,index=0,phase=0,playing=false,raf=0,prev=0,checked=false,stopped=false;
@@ -57,12 +57,15 @@ export function chase({screen,find,t,day,finish,onStop,round}){
     put(tieEl,170+(bonus-1)*(45+35*u),y,.63+.5*u);
     put(hero,170+(x-1)*80,291-Math.abs(hop)*4);
     feet.forEach((e,i)=>e.setAttribute('transform','translate(0 '+(i?hop:-hop)*5+')'));
-    put(bird,170+(x-1)*76+hop*4,369-hits*24-Math.abs(hop)*3,1.18);
+    const birdX=170+(x-1)*76;
+    put(bird,birdX+hop*4,369-hits*24-Math.abs(hop)*3,1.18);
+    // Beside the wings, on whichever side has room, and below the line where cones and ties are decided.
+    put(honk,x>1.5?birdX-122:birdX+48,311);
     wings.setAttribute('transform','translate(0 -17) scale(1 '+(.9+hop*.4)+') translate(0 17)');
   }
   function update(){
     progress.textContent=(index+1)+'/9 · '+t('领带 ','Ties ')+ties;
-    find('[data-honk]').setAttribute('visibility',hits?'visible':'hidden');
+    honk.setAttribute('visibility',hits?'visible':'hidden');
   }
   function tick(now){
     if(!playing||stopped)return;
