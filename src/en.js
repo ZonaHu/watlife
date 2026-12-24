@@ -1579,5 +1579,9 @@ export default {
  "平面图": "A planar graph",
  "顶点能用两种颜色着色、相邻顶点不同色,这种图叫?": "The vertices can be coloured with two colours so that neighbours differ. What is this graph called?",
  "能用两种颜色着色,就是二部图。": "Being two-colourable is the same as being bipartite.",
- "代数与证明": "Algebra for Honours Mathematics"
+ "代数与证明": "Algebra for Honours Mathematics",
+ "开口练：打给鹅面试官": "Say it out loud: call Mr. Goose",
+ "一通真的电话，全英文，约五分钟，问三道题。他会追问，也会打断你。挂断前他会给你一个六位数字码，用来看反馈。": "A real phone call, about five minutes, three questions. He asks follow-ups and he interrupts. Before he hangs up he gives you a six-digit code for your notes.",
+ "看反馈 ↗": "See my notes ↗",
+ "他是 AI，不是真的雇主。你说的话会转成文字，交给 AI 服务来回答。通话费按你的手机套餐算。": "He is an AI, not a real employer. Your words are turned into text and sent to an AI service so that he can answer. Your phone plan's usual rates apply."
 }

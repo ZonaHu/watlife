@@ -14,6 +14,7 @@ import { People, setLook, getLook, looksVersion, randomLook } from '../detail/pe
 import { gradPhoto } from './gradphoto.js';
 import { openDresser } from './dress.js';
 import { LAB_URL, practiceDialog } from './practice.js';
+import { goosePhone } from './goosephone.js';
 import { showWayfinding } from './wayfinding.js';
 import { createStreet } from './street.js';
 import { building, doorways, footways, router } from '../footways.js';
@@ -822,7 +823,7 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
       }
     } else if (tab === 'jobs') {
       if (!pl) { body.innerHTML = `<p>${msg("先在「我」里选专业入学,才能找实习。")}</p>`; return; }
-      const practice = `<button class="practice-start" data-ranking>Ranking Day · ${life.rankings().length?(EN?'Your interviews':'我的面试'):days.some(x=>x.kind==='rank')?(EN?'Rewind':'回到排名日'):(EN?'Play sample':'体验局')} →</button><button class="practice-start" data-practice>${msg("面试热身 · 试答一题 ")}<b>→</b></button>`;
+      const practice = `<button class="practice-start" data-ranking>Ranking Day · ${life.rankings().length?(EN?'Your interviews':'我的面试'):days.some(x=>x.kind==='rank')?(EN?'Rewind':'回到排名日'):(EN?'Play sample':'体验局')} →</button><button class="practice-start" data-practice>${msg("面试热身 · 试答一题 ")}<b>→</b></button>${goosePhone()}`;
       const prog = progOf(pl.program), co = pl.coop || {};
       const fin = finalBox();
       if (!prog.coop) { body.innerHTML = practice + fin + `<p>${msg("{1}在这个模拟里是不带 co-op 的专业,没有实习学期;大四一样可以找全职或申请读研。", esc(prog.zh))}</p>`; return; }
@@ -1055,7 +1056,7 @@ export function createGame({ data, sim, scene, clip, camera, controls, ui, detai
     if (iv.i >= iv.set.length) {
       const avg = iv.scores.reduce((t, v) => t + v, 0) / iv.scores.length;
       const review = iv.set[iv.scores.indexOf(Math.min(...iv.scores))];
-      ivEl.innerHTML = `${head}<p class="qq">${msg("面试结束。这场表现:")}<b>${IV_WORD(avg)}</b></p><p class="why">${msg("结果在第 10 周匹配时揭晓:表现越好、岗位竞争越小,拿到的机会越大。")}</p><details class="iv-review"><summary>${msg("复盘一道题")}</summary><b>${esc(review.q)}</b><p>${esc(review.tip)}</p></details><div class="chips"><button class="gold" data-ivclose>${msg("回到校园")}</button></div><p class="src">${msg("面试题和评分是为这个游戏写的示意,不代表真实雇主")}</p><details class="iv-review"><summary>${EN?'Optional resources':'自愿查看资料'}</summary><p class="lab">${msg("现实里的面试准备:")}<a href="${LAB_URL}" target="_blank" rel="noopener noreferrer">SOLA Career Lab ↗</a><span>${msg("推广 · 制作方 SOLA 的课程")}</span></p></details>`;
+      ivEl.innerHTML = `${head}<p class="qq">${msg("面试结束。这场表现:")}<b>${IV_WORD(avg)}</b></p><p class="why">${msg("结果在第 10 周匹配时揭晓:表现越好、岗位竞争越小,拿到的机会越大。")}</p><details class="iv-review"><summary>${msg("复盘一道题")}</summary><b>${esc(review.q)}</b><p>${esc(review.tip)}</p></details><div class="chips"><button class="gold" data-ivclose>${msg("回到校园")}</button></div>${goosePhone()}<p class="src">${msg("面试题和评分是为这个游戏写的示意,不代表真实雇主")}</p><details class="iv-review"><summary>${EN?'Optional resources':'自愿查看资料'}</summary><p class="lab">${msg("现实里的面试准备:")}<a href="${LAB_URL}" target="_blank" rel="noopener noreferrer">SOLA Career Lab ↗</a><span>${msg("推广 · 制作方 SOLA 的课程")}</span></p></details>`;
       return;
     }
     const q = iv.set[iv.i], picked = iv.picked;

@@ -101,10 +101,12 @@ Useful addresses: `/?explore` skips the opening, `/?nogame` shows the campus wit
 | `src/ride/` | Campus ride at eye level (`/?ride`), by bike or on foot |
 | `src/footways.js` | Walking routes between buildings, on footpaths, roads and plazas |
 | `src/timetable/` | The timetable page (`/?timetable`): can you walk between your classes in time |
+| `src/life/goosephone.js` | The card that sends players to the phone interviewer, hidden until he has a number |
 | `src/en.js` | English text, keyed by the Chinese original |
 | `public/campus.json`, `public/indoor.json` | Map data made from OpenStreetMap |
 | `tools/` | Tests and the map-data scripts |
 | `docs/readme/` | The pictures on this page |
+| [`phone/`](phone/) | Mr. Goose, a phone interviewer: a separate server that answers a real phone number. The game runs without it |
 
 ## Contributing
 
