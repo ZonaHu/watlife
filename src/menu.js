@@ -28,6 +28,6 @@ export function entryHTML(en){
  <p class="gate-info">${t('在 MC 1085 上课，去 DC 复习，到 PAC 考期末。回到同一个学期，试试另一个选择。','Go to class in MC 1085, study at DC and sit a final in PAC. Rewind a term to see where a different choice takes you.')}</p>
  <noscript><style>#gate button{pointer-events:none;opacity:.7}</style>${t('请开启 JavaScript 和 WebGL 2 后刷新页面。','Enable JavaScript and WebGL 2 to play.')}</noscript>
  </div>
- <footer>WatLife · ${t('非官方校园模拟游戏','Unofficial game')} · <a href="#privacy" data-privacy>${t("匿名统计设置","Privacy")}</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></footer>
+ <footer>WatLife · ${t('非官方游戏','Unofficial game')} · <a href="#privacy" data-privacy>${t("匿名统计设置","Privacy")}</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://github.com/ZonaHu/watlife" target="_blank" rel="noopener">GitHub</a></footer>
  </section></main>`
 }

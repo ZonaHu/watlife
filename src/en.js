@@ -8,6 +8,7 @@ export default {
  "WatLife 是一款非官方的滑铁卢大学 3D 校园模拟游戏，在浏览器里就能玩。": "WatLife is an unofficial 3D University of Waterloo campus game you can play in your browser.",
  "从 1A 开始，选个专业，住进宿舍。去 MC 1085 上课，在 DC 图书馆自习，去 PAC 考期末。到了求职学期，你还可以投简历、参加 Co-op 面试。": "Pick a program and move into residence in 1A. Go to class in MC 1085, study at the DC Library and write finals at PAC. When your co-op search starts, apply for jobs and go to interviews.",
  "想先逛逛？试试自动巡游，或者点一栋楼看看里面。": "Just exploring? Take the campus tour or pick a building to look inside.",
+ "WatLife 是开源的，欢迎报 bug、提想法，或者一起写代码。": "WatLife is open source. Bug reports, ideas and code are welcome. ",
  "我在 WatLife 里毕业了！": "I graduated in WatLife!",
  "捏你的小人": "Customize your student",
  "ION 车站": "ION station",
