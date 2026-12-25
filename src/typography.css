@@ -76,6 +76,7 @@ html #arrival header .wordmark small{font-size:11px;letter-spacing:.07em}
 #about-watlife{margin-top:12px;border-top:1px solid #ffffff24;color:var(--dim);font-size:13px;line-height:1.6}
 #about-watlife summary{padding:11px 0 3px;cursor:pointer;color:var(--warm)}
 #about-watlife p{margin:.6em 0}
+#about-watlife a{color:var(--warm)}
 @media(max-width:900px){#arrival .watlife{font-size:23px}}
 @media(max-width:720px){#arrival .watlife{font-size:21px}html #arrival header .wordmark small{display:none}}
 @media(max-width:365px){#arrival .watlife{font-size:17px}}
