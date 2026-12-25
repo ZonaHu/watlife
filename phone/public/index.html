@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goose on the Line: practise your interview with Mr. Goose</title>
+<meta name="description" content="Call Mr. Goose, a hiring manager who is a goose. Three questions, five minutes, honest notes.">
+<meta name="theme-color" content="#c9a679">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/vendor/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three.js"}}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<canvas id="desk" role="img" aria-label="Mr. Goose, a Canada goose in a pink tie, sits on a pile of résumés behind his desk and answers the phone."></canvas>
+
+<main id="pad">
+  <!-- Before a call -->
+  <section class="slip" id="message" aria-labelledby="message-title">
+    <header><h1 id="message-title">While you were out</h1></header>
+    <dl class="lines">
+      <div><dt>M</dt><dd>Mr. Goose, Hiring Manager</dd></div>
+      <div><dt>of</dt><dd>Pond and Associates</dd></div>
+      <div class="phone"><dt>Phone</dt><dd id="number">…</dd></div>
+    </dl>
+    <ul class="boxes" aria-label="Reason for the message">
+      <li class="on">Telephoned</li><li>Returned your call</li>
+      <li class="on">Wants to see you</li><li class="on">Will honk again</li>
+    </ul>
+    <p class="typed">You have a practice co-op interview. Three questions, about five minutes. He interrupts, and so may you. After the call you get a score and notes.</p>
+    <button class="ink" id="practice" hidden>Call from this browser</button>
+    <form id="lookup">
+      <label for="code">Already called? Your six-digit code</label>
+      <div class="row"><input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"><button>See my notes</button></div>
+      <p class="problem" id="lookup-problem" role="alert"></p>
+    </form>
+    <p class="small">Mr. Goose is an AI, his company is made up, and there is no real job. This is an unofficial student project, not connected to any university, and part of the game <a href="https://campus.sola-spin.com/en.html">WatLife</a>. Your words are turned into text and sent to an AI service so that he can answer. This site saves no recording and no phone number, and deletes your notes after <span id="hours">24</span> hours. Twilio carries the call and keeps its usual call log.</p>
+  </section>
+
+  <!-- During a call -->
+  <section class="slip" id="live" aria-labelledby="live-title" hidden>
+    <header><h2 id="live-title">On the line</h2><p id="progress" aria-live="polite"></p></header>
+    <div class="gauge" id="gauge"><span>Ruffled</span><div id="mood" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="What Mr. Goose thinks of the caller"><i></i></div><span>Charmed</span></div>
+    <ol id="script" class="typed" aria-live="polite"></ol>
+    <div id="controls">
+      <button class="ink" id="talk">Hold to talk</button>
+      <form id="say" class="row"><label class="hide" for="words">Type your answer</label><input id="words" autocomplete="off" placeholder="or type your answer"><button>Say it</button></form>
+      <div class="keys" aria-label="Keypad">
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button><button data-key="5">5</button>
+        <button data-key="*" title="Hear the question again">*</button><button data-key="0" title="Honk at him">0</button>
+        <button id="hang-up">Hang up</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- After a call -->
+  <section class="slip" id="card" aria-labelledby="card-title" hidden>
+    <header><h2 id="card-title">Interview notes</h2><p id="card-role"></p></header>
+    <div class="verdict"><p class="score"><b id="score"></b><span>out of 10</span></p><p class="stamp" id="stamp"></p></div>
+    <p class="sample" id="sample" hidden>Sample only. This call was run by the scripted understudy, not the AI, so these marks mean nothing.</p>
+    <div id="marks"></div>
+    <h3>Your best moment</h3>
+    <blockquote id="best-quote"></blockquote><p id="best-why"></p>
+    <h3>Fix this first</h3>
+    <blockquote id="fix-quote"></blockquote><p id="fix-problem"></p>
+    <p class="typed" id="fix-rewrite"></p>
+    <h3>Before you call again</h3>
+    <p id="drill"></p>
+    <div class="row noprint"><button class="ink" id="print">Print</button><button id="again">Back to the desk</button></div>
+  </section>
+</main>
+<noscript><p class="slip">This page needs JavaScript. The phone line does not.</p></noscript>
+</body>
+</html>
