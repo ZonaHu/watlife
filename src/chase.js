@@ -94,7 +94,7 @@ export function chase({screen,find,t,day,finish,onStop,round}){
     if(playing)raf=requestAnimationFrame(tick);else cancelAnimationFrame(raf);
   }
   const keys=e=>{
-    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(lane+(e.key==='ArrowRight'?1:-1))}
+    const k=e.key.length===1?e.key.toLowerCase():e.key;if(e.ctrlKey||e.metaKey||e.altKey)return;if(['arrowleft','a'].includes(k.toLowerCase())){e.preventDefault();select(lane-1)}else if(['arrowright','d'].includes(k.toLowerCase())){e.preventDefault();select(lane+1)}
   };
   const away=()=>{if(document.hidden&&playing)toggle()};
   buttons.forEach((b,i)=>b.onclick=()=>select(i));
