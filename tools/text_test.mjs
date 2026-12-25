@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import en from '../src/en.js';
-import { QUIZ, quizBank } from '../src/life/questions.js';
+import { QUIZ, TECHNICAL, interviewSet, quizBank } from '../src/life/questions.js';
 import { PROGRAMS } from '../src/life/programs.js';
 
 const src = new URL('../src/', import.meta.url);
@@ -39,4 +39,20 @@ const mixed = quizBank('MATH 3xx A');
 for (const { terms } of Object.values(PROGRAMS)) for (const { code } of Object.values(terms).flat())
   if (/^MATH \d{3}$/.test(code)) assert.notEqual(quizBank(code), mixed, `${code} needs a topic in COURSE in src/life/questions.js`);
 assert.equal(quizBank('MATH 135'), QUIZ.PROOF);
+
+// Draw each technical question once as the first pick, without relying on chance.
+for (const program of ['bio', 'psych']) {
+  const questions = new Set();
+  for (let i = 0; i < 5; i++) {
+    const interview = interviewSet(program, () => (i + 0.5) / 5);
+    assert.equal(interview.length, 5);
+    questions.add(interview[1].q);
+    for (const { q, a, tip } of [interview[1], interview[3]]) {
+      assert.ok(!TECHNICAL.soft.some((item) => item.q === q), `${program} got a software question`);
+      assert.equal(a.filter(([, score]) => score === 1).length, 1, q);
+      assert.ok(en[q] && en[tip] && a.every(([answer]) => en[answer]), q);
+    }
+  }
+  assert.equal(questions.size, 5, program);
+}
 console.log(`text: ${calls} msg() calls have English, ${seen.size} class questions checked`);
