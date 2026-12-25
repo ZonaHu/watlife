@@ -22,6 +22,8 @@
 #passport .chase{text-align:center}
 #passport .ch-hud b{font-size:13px;color:#32675f}
 #passport .ch-controls{margin:10px 0 0}
+/* Keeps its space during a run, so the lane buttons do not move under the player's thumb. */
+#passport .ch-controls[hidden]{visibility:hidden}
 #passport .ch-controls label{min-width:90px}
 #passport .ch-controls .action{margin-top:0}
 #passport .chase input{width:19px;height:19px;accent-color:#255c52}
