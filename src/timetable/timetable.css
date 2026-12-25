@@ -115,3 +115,22 @@
   #timetable .tt-tools { grid-column: 1 / -1; grid-row: auto; justify-content: flex-end; }
   #timetable .tt-actions button { flex: 1 1 auto; }
 }
+
+/* On paper: the chosen day and its walks, dark on white. Buttons, the form and the language link do nothing there. */
+@media print {
+  html:has(#timetable), body:has(#timetable) { height: auto; overflow: visible; background: #fff; }
+  body:has(#timetable) > :not(#timetable) { display: none !important; }
+  #timetable { --line: #00000033; --amber: #7a4a00; --soft: #4a5568; position: static; overflow: visible; padding: 0; background: #fff; color: #111; }
+  #timetable > header [data-language], #timetable .tt-set, #timetable .tt-note div, #timetable .tt-actions, #timetable .tt-link, #timetable .tt-form, #timetable .tt-tools, #timetable .tt-map > button, #timetable .tt-days button:not([aria-selected=true]) { display: none !important; }
+  #timetable a { text-decoration: none; }
+  #timetable h1 { color: #111; }
+  #timetable .tt-head p:last-child, #timetable .tt-facts { color: #222; }
+  #timetable .tt-days { display: block; }
+  #timetable .tt-days button, #timetable .tt-day button { background: none; }
+  #timetable .tt-leave button, #timetable .tt-change button { border-left-color: var(--line); }
+  #timetable .tt-day li, #timetable .tt-map { break-inside: avoid; }
+  #timetable .v-ok { color: #1a6b38; }
+  #timetable .v-late, #timetable .v-clash, #timetable .tt-days [data-worst=late] small, #timetable .tt-days [data-worst=clash] small { color: #b42318; }
+  #timetable .tt-map { position: static; padding: 0; border: 0; background: none; }
+  #timetable .map span { color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
