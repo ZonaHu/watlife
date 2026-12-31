@@ -42,7 +42,8 @@ async function boot() {
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: CAPTURE });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Three switches PCFSoftShadowMap to this on the first frame, which would throw away the shaders compiled before it.
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.localClippingEnabled = true;
   // Bound the initial render targets on Retina displays before the adaptive scaler runs.
@@ -662,6 +663,12 @@ async function boot() {
     // Start from the first frame's own timestamp. It can be older than performance.now(), because building
     // the campus blocks, and a negative step makes the fades and the slow-device check run away.
     let last = null;
+    // Without a shader cache (a first visit), compiling takes seconds. Do it, and draw the first frame,
+    // while the loading screen is still up. Compile for the target the composer draws into, or it all happens twice.
+    renderer.setRenderTarget(env.composer.readBuffer);
+    await renderer.compileAsync(scene, camera);
+    renderer.setRenderTarget(null);
+    if (!passport?.active && !game?.inParallel) { tick(0); render(); }
     const loop = (now) => {
       last ??= now;
       const dt = Math.min(0.1, (now - last) / 1000), last0 = last;
