@@ -1,0 +1,28 @@
+{
+  "name": "goose-on-the-line",
+  "version": "0.1.0",
+  "description": "Call Mr. Goose, a hiring manager who is a goose, and practise your co-op interview over the phone.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "SIMULATOR=1 node --env-file-if-exists=.env --watch src/server.js",
+    "test": "node --test --test-force-exit \"test/*.test.js\"",
+    "call": "node --env-file-if-exists=.env scripts/call.js",
+    "latency": "node --env-file-if-exists=.env scripts/latency.js",
+    "honk": "node scripts/honk.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "three": "^0.188.0",
+    "twilio": "^6.4.1",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  }
+}

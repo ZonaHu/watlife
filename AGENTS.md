@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-WatLife is a browser game: vanilla JavaScript modules, three.js and Vite. There is no framework, backend or TypeScript. These rules also apply to people; [CONTRIBUTING.md](CONTRIBUTING.md) covers the pull request steps.
+WatLife is a browser game: vanilla JavaScript modules, three.js and Vite. There is no framework, backend or TypeScript. The one exception is `phone/`, the phone interviewer, which is a separate Node server with its own packages and tests; the game does not import from it. These rules also apply to people; [CONTRIBUTING.md](CONTRIBUTING.md) covers the pull request steps.
 
 ## Commands
 
@@ -36,6 +36,8 @@ Run `pnpm test`, `pnpm build` and `pnpm build:pages` before you call a change do
 | Following a student between buildings from the street, on foot or by car | `src/ride/trip.js`, `src/life/street.js` |
 | Walking routes between buildings: which ways can be walked, doors and entrances, the walked line | `src/footways.js` |
 | The timetable page (`/?timetable`): rules in `rules.js`, the page in `index.js` | `src/timetable/` |
+| The phone interviewer: his server and page (`cd phone`, then `npm ci` and `npm test`) | `phone/` |
+| The card in the game that gives his number, hidden until `LINE` is filled in | `src/life/goosephone.js` |
 | English text | `src/en.js` |
 
 `core.js` and `game.js` are long. Search for the function you need, and keep the change small. Do not reformat or reorganise code you are not changing.

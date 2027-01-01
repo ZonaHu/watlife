@@ -28,3 +28,10 @@
 .case summary::before, .iv-review summary::before { content: '+'; }
 .case details[open] summary::before, .iv-review[open] summary::before { content: '−'; }
 .case small, #practice-dialog small { display: block; color: #bac3d3; font-size: .79em; }
+.goose-line { margin: 0 0 12px; padding: 11px 13px 12px; border-radius: 12px; border: 1px solid #ffcf5540; background: #ffcf550f; line-height: 1.5; }
+.goose-line b { color: #ffcf55; }
+.goose-line p { margin: 4px 0 8px; }
+.goose-line a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 14px; color: #ffda85; }
+.goose-line .dial { font-size: 1.2em; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+.goose-line small { display: block; color: #bac3d3; font-size: .82em; }
+#interview .goose-line { margin: 12px 0 0; }
