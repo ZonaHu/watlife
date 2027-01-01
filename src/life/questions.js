@@ -241,8 +241,15 @@ export const TECHNICAL = {
     I(msg("对账时发现一笔金额对不上,你会?"), [[msg("追到原始凭证查清原因,并告诉负责的人"), 1], [msg("改一个数让它平"), 0], [msg("留到下个月再说"), 0.1]], msg("差异要追到源头并及时上报。")),
     I(msg("要在表格里按部门汇总金额,比较合适的是?"), [[msg("按条件求和或数据透视表"), 1], [msg("一行行手算"), 0.2], [msg("截图发给同事"), 0]], msg("用条件求和或透视表,既快又不容易错。")),
   ],
+  research: [
+    I(msg("两组做同一项任务,为什么要随机分组?"), [[msg("让两组在实验前更有可能相似"), 1], [msg("保证每个人的表现一样"), 0], [msg("让实验组人数更多"), 0]], msg("随机分组有助于平衡两组原有的差异。")),
+    I(msg("给观察记录打分时,为什么要隐藏组别?"), [[msg("减少评分者预期对结果的影响"), 1], [msg("让每组的平均分相同"), 0], [msg("省去记录评分标准的步骤"), 0]], msg("不知道组别,评分者就不容易受预期影响。")),
+    I(msg("想了解全校学生的作息,只在早课上发问卷有什么问题?"), [[msg("可能漏掉习惯晚起的学生"), 1], [msg("每个人都会收到两份问卷"), 0], [msg("回答一定都是错的"), 0]], msg("只在早课上招募,样本可能偏向早起的人。")),
+    I(msg("两项测量结果一起上升,能说明什么?"), [[msg("两者有关联,但还不能确定因果关系"), 1], [msg("第一项一定导致第二项上升"), 0], [msg("第二项一定导致第一项上升"), 0]], msg("第三个因素可能同时影响两项结果。")),
+    I(msg("同一份记录里,两次测量的单位不同,比较前要做什么?"), [[msg("换算成同一单位"), 1], [msg("直接比较数字大小"), 0], [msg("只保留数值较大的那次"), 0]], msg("先统一单位,才能比较两次测量。")),
+  ],
 };
-const TECH_FOR = { cs: ['soft'], se: ['soft'], ece: ['hard', 'soft'], me: ['hard'], math: ['data'], afm: ['fin'] };
+const TECH_FOR = { cs: ['soft'], se: ['soft'], ece: ['hard', 'soft'], me: ['hard'], math: ['data'], afm: ['fin'], bio: ['research'], psych: ['research'] };
 /** Five questions for one interview: three behavioural, two technical for the program. `rnd` is 0..1. */
 export function interviewSet(program, rnd = Math.random) {
   const take = (arr, n) => { const pool = arr.slice(), out = []; while (out.length < n && pool.length) out.push(pool.splice((rnd() * pool.length) | 0, 1)[0]); return out; };
