@@ -58,8 +58,19 @@ export function buildTracks(data, clip) {
     const half = (r.k === 'path' ? Math.max(1.6, (r.w || 2) / 2 + 0.6) : (r.w || 6) / 2 + 0.8);
     for (let i = 0; i < pts.length - 1; i++) segs.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], half]);
   }
+  // Road pieces by 16 m square, so each sleeper only looks at the roads around it.
+  const cells = new Map(), cell = (v) => Math.floor(v / 16);
+  for (const s of segs) {
+    for (let i = cell(Math.min(s[0], s[2]) - s[4]); i <= cell(Math.max(s[0], s[2]) + s[4]); i++) {
+      for (let j = cell(Math.min(s[1], s[3]) - s[4]); j <= cell(Math.max(s[1], s[3]) + s[4]); j++) {
+        const k = i + ',' + j;
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(s);
+      }
+    }
+  }
   const onRoad = (x, z) => {
-    for (const s of segs) {
+    for (const s of cells.get(cell(x) + ',' + cell(z)) || []) {
       if (Math.min(s[0], s[2]) - s[4] > x || Math.max(s[0], s[2]) + s[4] < x || Math.min(s[1], s[3]) - s[4] > z || Math.max(s[1], s[3]) + s[4] < z) continue;
       const dx = s[2] - s[0], dz = s[3] - s[1], l2 = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / l2));

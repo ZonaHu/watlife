@@ -39,7 +39,24 @@ const TiltShift = {
     }`,
 };
 
-export function buildEnv(renderer, scene, camera, half, interactive=false) {
+/** Soft reflections of a plain sky. They need no map data, so they can be made while it downloads. */
+export function reflections(renderer) {
+  const envCv = document.createElement('canvas');
+  envCv.width = 64; envCv.height = 32;
+  const eg = envCv.getContext('2d');
+  const gr = eg.createLinearGradient(0, 0, 0, 32);
+  gr.addColorStop(0, '#dfeaff'); gr.addColorStop(0.5, '#aebfd6'); gr.addColorStop(0.52, '#5a5f66'); gr.addColorStop(1, '#2c2f33');
+  eg.fillStyle = gr; eg.fillRect(0, 0, 64, 32);
+  const envTex = new THREE.CanvasTexture(envCv);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const sky = pm.fromEquirectangular(envTex).texture;
+  pm.dispose();
+  return sky;
+}
+
+export function buildEnv(renderer, scene, camera, half, sky, interactive=false) {
   const hemi = new THREE.HemisphereLight('#ffffff', '#444444', 1);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffffff', 2);
@@ -52,7 +69,7 @@ export function buildEnv(renderer, scene, camera, half, interactive=false) {
   sun.shadow.normalBias = 0.7;
   scene.add(sun, sun.target);
 
-  // gradient sky + matching soft reflections
+  // gradient sky + matching soft reflections (see reflections above)
   const skyCv = document.createElement('canvas');
   skyCv.width = 4; skyCv.height = 256;
   const skyTex = new THREE.CanvasTexture(skyCv);
@@ -60,18 +77,7 @@ export function buildEnv(renderer, scene, camera, half, interactive=false) {
   scene.background = skyTex;
   scene.fog = new THREE.Fog('#000000', 3200, 9500);
 
-  const envCv = document.createElement('canvas');
-  envCv.width = 64; envCv.height = 32;
-  const eg = envCv.getContext('2d');
-  const gr = eg.createLinearGradient(0, 0, 0, 32);
-  gr.addColorStop(0, '#dfeaff'); gr.addColorStop(0.5, '#aebfd6'); gr.addColorStop(0.52, '#5a5f66'); gr.addColorStop(1, '#2c2f33');
-  eg.fillStyle = gr; eg.fillRect(0, 0, 64, 32);
-  const envTex = new THREE.CanvasTexture(envCv);
-  envTex.mapping = THREE.EquirectangularReflectionMapping;
-  envTex.colorSpace = THREE.SRGBColorSpace;
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromEquirectangular(envTex).texture;
-  pm.dispose();
+  scene.environment = sky;
 
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: renderer.extensions.has('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: 4 });
@@ -172,4 +178,37 @@ export function buildEnv(renderer, scene, camera, half, interactive=false) {
   }
 
   return { composer, bloom, tilt, sun, hemi, setTod, resize, state, fitShadow };
+}
+
+// The side a shadow is drawn from, as three's shadow pass chooses it.
+const SHADOW_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+
+/**
+ * Hand every shader of the first frame to the driver at once: the scene, its shadows and the fullscreen passes.
+ * compileAsync only knows about the first of those; the others used to follow one by one, each waiting for the last.
+ */
+export async function warmShaders(renderer, scene, camera, env) {
+  const passes = new THREE.Scene(), flat = new THREE.PlaneGeometry(2, 2), { bloom, tilt } = env;
+  flat.deleteAttribute('normal'); // like the passes' own triangle, or the shaders differ
+  for (const m of [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial, tilt.material]) passes.add(new THREE.Mesh(flat, m));
+  const fog = scene.fog, own = new Map(), casters = new THREE.Group();
+  scene.traverse((o) => {
+    if (!o.castShadow || !o.isMesh || Array.isArray(o.material)) return;
+    const m = o.material, d = o.customDepthMaterial || new THREE.MeshDepthMaterial();
+    d.side = m.shadowSide ?? SHADOW_SIDE[m.side];
+    for (const k of ['map', 'alphaMap', 'alphaTest', 'clipShadows', 'clipIntersection']) d[k] = m[k];
+    d.clippingPlanes = m.clipShadows ? m.clippingPlanes : null;
+    own.set(o, m);
+    o.material = d;
+    casters.children.push(o); // borrowed, not moved: the mesh keeps its parent
+  });
+  // Compile for the target the composer draws into, or it all happens twice.
+  renderer.setRenderTarget(env.composer.readBuffer);
+  scene.fog = null; // shadows have none
+  renderer.compile(casters, camera, scene);
+  scene.fog = fog;
+  for (const [o, m] of own) o.material = m;
+  renderer.compile(passes, camera);
+  await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
 }

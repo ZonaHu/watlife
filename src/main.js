@@ -11,7 +11,7 @@ import { openArrival } from './arrival.js';
 import { buildWorld, buildLabels } from './world.js';
 import { buildBuildings } from './buildings.js';
 import { winterLayer } from './winter.js';
-import { buildEnv } from './env.js';
+import { buildEnv, reflections, warmShaders } from './env.js';
 import { Sim } from './sim.js';
 import { horizon, localLights } from './detail/horizon.js';
 import { crowdView } from './detail/crowd-view.js';
@@ -37,9 +37,7 @@ const KIND_ZH = {
 async function boot() {
   if(params.has("places")) return (await import("./places.js")).start(canvas,params);
   if(params.has("memory")) return (await import("./mc.js")).start(canvas,params);
-  const data = await (await fetch('/campus.json')).json();
-  const H = data.meta.half;
-
+  const coming = fetch('/campus.json');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: CAPTURE });
   renderer.shadowMap.enabled = true;
   // Three switches PCFSoftShadowMap to this on the first frame, which would throw away the shaders compiled before it.
@@ -52,6 +50,10 @@ async function boot() {
     interactive ? Math.max(1, Math.sqrt(2300000 / (innerWidth * innerHeight))) : 2);
   renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+  const sky = reflections(renderer); // meanwhile the map downloads
+  const data = await (await coming).json();
+  const H = data.meta.half;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 1.5, 24000);
@@ -74,7 +76,7 @@ async function boot() {
   const labels = buildLabels(bld.roots, world.labelAnchors, scene);
   const sim = new Sim(data, world, scene, clip);
   const detail = buildDetail(data, world, scene, sim, clip, hifi);
-  const env = buildEnv(renderer, scene, camera, H, interactive && !review);
+  const env = buildEnv(renderer, scene, camera, H, sky, interactive && !review);
   env.resize(window.innerWidth, window.innerHeight, dpr);
   const table = world.group.children.find((c) => c.geometry && c.geometry.type === 'CircleGeometry');
 
@@ -666,10 +668,8 @@ async function boot() {
     // the campus blocks, and a negative step makes the fades and the slow-device check run away.
     let last = null;
     // Without a shader cache (a first visit), compiling takes seconds. Do it, and draw the first frame,
-    // while the loading screen is still up. Compile for the target the composer draws into, or it all happens twice.
-    renderer.setRenderTarget(env.composer.readBuffer);
-    await renderer.compileAsync(scene, camera);
-    renderer.setRenderTarget(null);
+    // while the loading screen is still up.
+    await warmShaders(renderer, scene, camera, env);
     if (!passport?.active && !game?.inParallel) { tick(0); render(); }
     const loop = (now) => {
       last ??= now;

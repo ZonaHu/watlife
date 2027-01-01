@@ -80,26 +80,32 @@ export function doorways(data) {
     return c;
   };
   const indoors = (x, z) => outlines.some((o) => x >= o.x0 - 1 && x <= o.x1 + 1 && z >= o.z0 - 1 && z <= o.z1 + 1 && inside(o.p, x, z));
-  const byDistance = (x, z) => {
-    const cand = [];
-    for (let i = 0; i < nn; i++) if (piece[i] === main) cand.push([(N[i * 2] - x) ** 2 + (N[i * 2 + 1] - z) ** 2, i]);
-    return cand.sort((a, b) => a[0] - b[0]);
+  const away = (i, x, z) => (N[i * 2] - x) ** 2 + (N[i * 2 + 1] - z) ** 2;
+  const closest = (x, z, ok) => {
+    let best = -1, bd = 1e18;
+    for (let i = 0; i < nn; i++) {
+      if (piece[i] !== main) continue;
+      const d = away(i, x, z);
+      if (d < bd && (!ok || ok(i))) { bd = d; best = i; }
+    }
+    return best;
   };
+  const open = new Int8Array(nn).fill(-1); // is this node outside every building? Worked out when first asked.
+  const outdoors = (i) => (open[i] < 0 ? (open[i] = indoors(N[i * 2], N[i * 2 + 1]) ? 0 : 1) : open[i]) === 1;
   return {
     inMain: (i) => piece[i] === main,
-    nearest(x, z) {
-      let best = -1, bd = 1e18;
-      for (let i = 0; i < nn; i++) {
-        if (piece[i] !== main) continue;
-        const d = (N[i * 2] - x) ** 2 + (N[i * 2 + 1] - z) ** 2;
-        if (d < bd) { bd = d; best = i; }
-      }
-      return best;
-    },
+    nearest: (x, z) => closest(x, z),
     door(x, z) {
-      const cand = byDistance(x, z);
-      for (let k = 0; k < Math.min(400, cand.length); k++) if (!indoors(N[cand[k][1] * 2], N[cand[k][1] * 2 + 1])) return cand[k][1];
-      return cand.length ? cand[0][1] : -1;
+      const best = closest(x, z, outdoors);
+      // with 400 nodes closer than that, the door is deep inside: take the nearest node of any kind
+      let closer = 0;
+      const bd = best < 0 ? Infinity : away(best, x, z);
+      for (let i = 0; i < nn && closer < 400; i++) {
+        if (piece[i] !== main) continue;
+        const d = away(i, x, z);
+        if (d < bd || (d === bd && i < best)) closer++;
+      }
+      return best < 0 || closer >= 400 ? closest(x, z) : best;
     },
   };
 }

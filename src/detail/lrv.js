@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit, sign, glassMaterial } from './kit.js';
+import { Kit, sign, glassMaterial, roundedBox } from './kit.js';
 import { mulberry32 } from '../util.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -83,7 +83,7 @@ function rider(inn, rnd, pick, x, y, z, face, seated) {
   inn.add(new THREE.CylinderGeometry(0.046, 0.05, 0.1, 9), sk, x, hy - 0.12, z);
   inn.add(new THREE.SphereGeometry(0.104, 14, 11).scale(0.92, 1.18, 1.02), sk, x, hy, z + face * 0.015);
   inn.add(new THREE.SphereGeometry(0.114, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(0.94, 1.12, 1.03), h, x, hy + 0.012, z - face * 0.012, ry, -0.42);
-  if (rnd() < 0.3) inn.add(new RoundedBoxGeometry(0.3, 0.36, 0.14, 1, 0.05), pick(JACKETS), x, ty, z - face * 0.18, ry);
+  if (rnd() < 0.3) inn.add(roundedBox(0.3, 0.36, 0.14, 1, 0.05), pick(JACKETS), x, ty, z - face * 0.18, ry);
   if (rnd() < 0.25) return [x + (rnd() < 0.5 ? -0.12 : 0.12), ty - 0.02, z + face * 0.2];
   return null;
 }
@@ -146,9 +146,9 @@ function buildModule(kind, L, seed) {
       const zr = s0 + 0.45 + r * 0.86 + (len - 0.5 - rows * 0.86) / 2;
       const face = r % 2 ? 1 : -1;
       for (const x of [-0.95, -0.5, 0.5, 0.95]) {
-        inn.add(new RoundedBoxGeometry(0.42, 0.62, 0.07, 2, 0.034), C.seat, x, 1.52, zr - face * 0.01, 0, -face * 0.1);
-        inn.add(new RoundedBoxGeometry(0.3, 0.44, 0.03, 2, 0.014), '#2c62cf', x, 1.53, zr + face * 0.026, 0, -face * 0.1);
-        inn.add(new RoundedBoxGeometry(0.42, 0.08, 0.42, 2, 0.036), C.seat, x, 1.26, zr + face * 0.22);
+        inn.add(roundedBox(0.42, 0.62, 0.07, 2, 0.034), C.seat, x, 1.52, zr - face * 0.01, 0, -face * 0.1);
+        inn.add(roundedBox(0.3, 0.44, 0.03, 2, 0.014), '#2c62cf', x, 1.53, zr + face * 0.026, 0, -face * 0.1);
+        inn.add(roundedBox(0.42, 0.08, 0.42, 2, 0.036), C.seat, x, 1.26, zr + face * 0.22);
         inn.add(new THREE.TorusGeometry(0.055, 0.011, 6, 14, Math.PI), C.pole, x + (x > 0 ? -0.12 : 0.12), 1.815, zr - face * 0.03);
         if (rnd() < 0.6) {
           const ph = rider(inn, rnd, pick, x, 1.3, zr + face * 0.12, face, true);
@@ -165,7 +165,7 @@ function buildModule(kind, L, seed) {
       inn.box(0.16, 0.012, DOOR_W, sx * (HW - 0.1), FLOOR_Y + 0.006, dz, C.pole);
       for (const e of [-1, 1]) sh.box(0.08, 2.12, 0.07, sx * (HW - 0.04), FLOOR_Y + 1.06, dz + e * (DOOR_W / 2 + 0.01), C.black);
       sh.box(0.08, 0.1, DOOR_W + 0.1, sx * (HW - 0.04), 2.5, dz, C.black);
-      sh.add(new RoundedBoxGeometry(0.03, 0.17, 0.09, 2, 0.013), '#e6bf1c', sx * (HW + 0.004), 1.1, dz + DOOR_W / 2 + 0.13);
+      sh.add(roundedBox(0.03, 0.17, 0.09, 2, 0.013), '#e6bf1c', sx * (HW + 0.004), 1.1, dz + DOOR_W / 2 + 0.13);
       lm.add(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 18).rotateZ(Math.PI / 2), '#46f07c', sx * (HW + 0.02), 1.12, dz + DOOR_W / 2 + 0.13);
       lm.box(0.03, 0.03, DOOR_W - 0.1, sx * (HW - 0.02), FLOOR_Y - 0.075, dz, '#ffe9b8');
       sh.box(0.1, 0.05, DOOR_W, sx * (HW - 0.03), FLOOR_Y - 0.03, dz, '#9aa0a8');
@@ -213,7 +213,7 @@ function buildModule(kind, L, seed) {
   // gangway bellows at the articulated ends
   for (const e of kind === 'cab' ? [-1] : [-1, 1]) {
     sh.box(2.2, 2.6, 0.26, 0, 1.7, e * L / 2, '#1c1f24');
-    for (let i = 0; i < 4; i++) sh.add(new RoundedBoxGeometry(2.42, 2.76, 0.034, 1, 0.014), i % 2 ? '#30343b' : '#3a3f46', 0, 1.7, e * (L / 2 - 0.1 + i * 0.064));
+    for (let i = 0; i < 4; i++) sh.add(roundedBox(2.42, 2.76, 0.034, 1, 0.014), i % 2 ? '#30343b' : '#3a3f46', 0, 1.7, e * (L / 2 - 0.1 + i * 0.064));
   }
 
   if (kind === 'centre') {
@@ -227,12 +227,12 @@ function buildModule(kind, L, seed) {
   if (kind === 'cab') {
     const n0 = z1, bar = (x0, y0, x1, y1, w, hex, out) => sh.bar(x0, y0, noseAt(x0, y0) + out, x1, y1, noseAt(x1, y1) + out, w, hex);
     sh.box(W - 0.5, 0.16, 1.1, 0, 0.3, n0 + 0.6, '#1d2126');
-    sh.add(new RoundedBoxGeometry(0.46, 0.2, 0.2, 2, 0.05), '#1d2126', 0, 0.47, noseAt(0, 0.47) + 0.03);        // coupler cover
-    sh.add(new RoundedBoxGeometry(W - 0.75, 0.09, 0.16, 2, 0.03), '#15181c', 0, 0.24, n0 + 1.36);              // lifeguard
+    sh.add(roundedBox(0.46, 0.2, 0.2, 2, 0.05), '#1d2126', 0, 0.47, noseAt(0, 0.47) + 0.03);        // coupler cover
+    sh.add(roundedBox(W - 0.75, 0.09, 0.16, 2, 0.03), '#15181c', 0, 0.24, n0 + 1.36);              // lifeguard
     for (const sx of [-1, 1]) {
-      sh.add(new RoundedBoxGeometry(0.17, 0.085, 0.26, 2, 0.035), '#15181c', sx * (HW + 0.05), 2.62, n0 + 0.3); // rear-view camera
+      sh.add(roundedBox(0.17, 0.085, 0.26, 2, 0.035), '#15181c', sx * (HW + 0.05), 2.62, n0 + 0.3); // rear-view camera
       bar(sx * 0.62, 1.16, sx * 0.34, 1.62, 0.022, '#07080a', 0.03); bar(sx * 0.34, 1.62, sx * 0.1, 2.06, 0.016, '#07080a', 0.035); // wiper
-      lm.add(new RoundedBoxGeometry(0.1, 0.03, 0.02, 1, 0.008), '#ffb52e', sx * 0.98, 0.655, noseAt(0.98, 0.655) - 0.002, sx * 0.62);
+      lm.add(roundedBox(0.1, 0.03, 0.02, 1, 0.008), '#ffb52e', sx * 0.98, 0.655, noseAt(0.98, 0.655) - 0.002, sx * 0.62);
     }
   }
   return { shell: sh.build(), inner: inn.build(), glass: gl.build(), lights: lt.build(), lamps: lm.build(), nose: kind === 'cab' ? cabShell() : null, doors, zc };
@@ -244,7 +244,7 @@ function leafGeometries() {
   const pane = (s, x0, x1, y0, y1, r) => { s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r); s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0); return s; };
   const s = pane(new THREE.Shape(), -w / 2, w / 2, 0, h, 0.012); s.holes.push(pane(new THREE.Path(), -w / 2 + 0.055, w / 2 - 0.055, 0.5, h - 0.08, 0.07));
   f.add(new THREE.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -0.0225).rotateY(Math.PI / 2), C.black);
-  for (const e of [-1, 1]) f.add(new RoundedBoxGeometry(0.004, 0.42, w - 0.05, 1, 0.0015), C.white, e * 0.024, 0.245, 0);
+  for (const e of [-1, 1]) f.add(roundedBox(0.004, 0.42, w - 0.05, 1, 0.0015), C.white, e * 0.024, 0.245, 0);
   g.box(0.012, h - 0.56, w - 0.09, 0, 0.49 + (h - 0.56) / 2, 0, '#ffffff');
   return { frame: f.build(), glass: g.build(), w };
 }

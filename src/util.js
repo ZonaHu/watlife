@@ -55,44 +55,59 @@ export function linkWidth(b, all) {
 export function pointInPoly(x, z, pts) {
   let c = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [x1, z1] = pts[i], [x2, z2] = pts[j];
+    const a = pts[i], b = pts[j], x1 = a[0], z1 = a[1], x2 = b[0], z2 = b[1];
     if (z1 > z !== z2 > z && x < ((x2 - x1) * (z - z1)) / (z2 - z1) + x1) c = !c;
   }
   return c;
 }
 
+function grown(a) {
+  const b = new a.constructor(a.length * 2);
+  b.set(a);
+  return b;
+}
+
 /** Accumulates indexed triangles with arbitrary extra attributes. */
 export class GeoBuilder {
+  // Typed arrays that double when full: the campus has millions of these numbers, and plain arrays of them are slow.
   constructor(extra = {}) {
-    this.pos = [];
-    this.nor = [];
-    this.col = [];
-    this.idx = [];
-    this.extra = {};
-    this.sizes = extra;
-    for (const k of Object.keys(extra)) this.extra[k] = [];
-    this.n = 0;
+    this.room = 256;
+    this.pos = new Float32Array(this.room * 3);
+    this.nor = new Float32Array(this.room * 3);
+    this.col = new Float32Array(this.room * 3);
+    this.extra = Object.keys(extra).map((k) => ({ k, size: extra[k], a: new Float32Array(this.room * extra[k]) }));
+    this.idx = new Uint32Array(1024);
+    this.n = this.ni = 0;
   }
   vert(x, y, z, nx, ny, nz, c, ex) {
-    this.pos.push(x, y, z);
-    this.nor.push(nx, ny, nz);
-    this.col.push(c.r, c.g, c.b);
-    for (const k in this.sizes) {
-      const v = ex[k];
-      for (let i = 0; i < this.sizes[k]; i++) this.extra[k].push(v[i]);
+    if (this.n === this.room) {
+      this.room *= 2;
+      for (const k of ['pos', 'nor', 'col']) this[k] = grown(this[k]);
+      for (const e of this.extra) e.a = grown(e.a);
+    }
+    const i = this.n * 3, { pos, nor, col, extra } = this;
+    pos[i] = x; pos[i + 1] = y; pos[i + 2] = z;
+    nor[i] = nx; nor[i + 1] = ny; nor[i + 2] = nz;
+    col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b;
+    for (let j = 0; j < extra.length; j++) {
+      const { k, size, a } = extra[j], v = ex[k], at = this.n * size;
+      for (let m = 0; m < size; m++) a[at + m] = v[m];
     }
     return this.n++;
   }
   tri(a, b, c) {
-    this.idx.push(a, b, c);
+    if (this.ni + 3 > this.idx.length) this.idx = grown(this.idx);
+    this.idx[this.ni++] = a; this.idx[this.ni++] = b; this.idx[this.ni++] = c;
   }
   build() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    for (const k in this.sizes) g.setAttribute(k, new THREE.Float32BufferAttribute(this.extra[k], this.sizes[k]));
-    g.setIndex(this.n > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
+    const set = (k, a, size) => g.setAttribute(k, new THREE.BufferAttribute(a.slice(0, this.n * size), size));
+    set('position', this.pos, 3);
+    set('normal', this.nor, 3);
+    set('color', this.col, 3);
+    for (const e of this.extra) set(e.k, e.a, e.size);
+    const idx = this.idx.subarray(0, this.ni);
+    g.setIndex(new THREE.BufferAttribute(this.n > 65535 ? idx.slice() : new Uint16Array(idx), 1));
     g.computeBoundingSphere();
     g.computeBoundingBox();
     return g;

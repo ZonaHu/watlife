@@ -1,8 +1,7 @@
 import {furnishings} from './furnish.js'
 import {msg} from '../locale.js';
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { Kit, sign, canvasTex, glassMaterial } from '../detail/kit.js';
+import { Kit, sign, canvasTex, glassMaterial, roundedBox } from '../detail/kit.js';
 import { People, looksVersion } from '../detail/people.js';
 import { mulberry32 } from '../util.js';
 import { createReal } from './realrooms.js';
@@ -48,7 +47,7 @@ export function buildRooms(Y, glow, { studio = false } = {}) {
   let ox = 0;
   const pen = (kit) => ({
     box: (w, h, d, x, y, z, c, ry = 0, rx = 0, rz = 0) => kit.box(w, h, d, ox + x, y, OZ + z, c, ry, rx, rz),
-    rb: (w, h, d, x, y, z, c, r = 0.03, ry = 0, rx = 0, rz = 0) => kit.add(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * 0.49)), c, ox + x, y, OZ + z, ry, rx, rz),
+    rb: (w, h, d, x, y, z, c, r = 0.03, ry = 0, rx = 0, rz = 0) => kit.add(roundedBox(w, h, d, 3, Math.min(r, Math.min(w, h, d) * 0.49)), c, ox + x, y, OZ + z, ry, rx, rz),
     /** r is the bottom radius, r2 the top. */
     cyl: (r, h, x, y, z, c, seg = 18, r2 = r, rx = 0, rz = 0) => kit.cyl(r, h, ox + x, y, OZ + z, c, seg, rx, rz, r2),
     ball: (r, x, y, z, c, sx = 1, sy = 1, sz = 1, ry = 0, rx = 0) => kit.add(new THREE.SphereGeometry(r, 14, 10).scale(sx, sy, sz), c, ox + x, y, OZ + z, ry, rx),
