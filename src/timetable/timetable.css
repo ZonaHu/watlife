@@ -132,5 +132,8 @@
   #timetable .v-ok { color: #1a6b38; }
   #timetable .v-late, #timetable .v-clash, #timetable .tt-days [data-worst=late] small, #timetable .tt-days [data-worst=clash] small { color: #b42318; }
   #timetable .tt-map { position: static; padding: 0; border: 0; background: none; }
+  /* the map was drawn for the screen, so keep its shape instead of stretching it across the paper */
+  #timetable .map { width: fit-content; max-width: 100%; }
+  #timetable canvas { width: auto; max-width: 100%; height: auto; max-height: 270px; }
   #timetable .map span { color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
