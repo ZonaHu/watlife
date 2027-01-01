@@ -118,9 +118,15 @@ export function dress(mat, { cut = false, form = false, dim = 1, key = '', pars 
           #ifdef USE_INSTANCING
           rp = instanceMatrix * rp;
           #endif
+          #ifdef USE_BATCHING
+          rp = batchingMatrix * rp;
+          #endif
           vRw = (modelMatrix * rp).xyz; vec3 rn0 = normal;
           #ifdef USE_INSTANCING
           rn0 = mat3(instanceMatrix) * rn0;
+          #endif
+          #ifdef USE_BATCHING
+          rn0 = mat3(batchingMatrix) * rn0;
           #endif
           vRn = mat3(modelMatrix) * rn0; }`);
     let f = PARS + '\n' + pars + '\n' + sh.fragmentShader;
@@ -143,9 +149,9 @@ export function dress(mat, { cut = false, form = false, dim = 1, key = '', pars 
 }
 
 /** Trains: lamp light with a direction on the paint, and panes that mirror the sky at a slant. */
-export const coach = ({ shell, nose, glass }) => {
+export const coach = ({ shell, nose, glass, glassBack }) => {
   for (const m of [shell, nose]) dress(m, { key: 'coach', form: true });
-  dress(glass, { key: 'coach-glass', final: `{ vec3 V = normalize(vRw - cameraPosition), n = normalize(vRn); if (dot(n, V) > 0.) n = -n; vec3 R = reflect(V, n); float F = .05 + .95 * pow(1. - max(-dot(V, n), 0.), 5.), a = diffuseColor.a * .72;
+  for (const m of [glassBack, glass]) dress(m, { key: 'coach-glass', final: `{ vec3 V = normalize(vRw - cameraPosition), n = normalize(vRn); if (dot(n, V) > 0.) n = -n; vec3 R = reflect(V, n); float F = .05 + .95 * pow(1. - max(-dot(V, n), 0.), 5.), a = diffuseColor.a * .72;
     vec3 sk = min(textureCube(uSky, vec3(R.x, abs(R.y) + .02, R.z), 2.6 * uNightK).rgb, vec3(3.)); outgoingLight = (outgoingLight * a * .35 * (1. - F) + sk * F) / max(a + F * (1. - a), 1e-3); diffuseColor.a = a + F * (1. - a); }` });
 };
 

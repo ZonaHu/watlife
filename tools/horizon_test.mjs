@@ -19,6 +19,9 @@ const trees = mesh('crowns', treeGeometries().crown);
 const cars = mesh('cab', carGeometries().dark);
 const studs = mesh('studs', new T.CylinderGeometry());
 const subject = mesh(null, new T.BoxGeometry());
+const board = new T.Mesh(new T.PlaneGeometry(2, 1), new T.MeshBasicMaterial());
+board.userData.lit = false; // what every sign carries
+scene.add(board);
 const originals = scene.children.map(obj => obj.geometry);
 const adapt = horizon(scene,renderer);
 const setScale = px => {
@@ -28,6 +31,7 @@ const setScale = px => {
 assert.equal(setScale(15),false);
 assert.equal(setScale(.6),true);
 assert(!studs.visible);
+assert(!board.visible);
 assert.equal(subject.geometry,originals[4]);
 assert.equal(crowd.geometry.attributes.iAnim,poses);
 assert.ok(trees.geometry.attributes.position.count < originals[1].attributes.position.count);

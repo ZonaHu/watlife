@@ -492,6 +492,7 @@ async function boot() {
       sim.update();
       drawDC?.(camera, ui.lift > 0 || camera.position.y < 45);
       drawStation?.(camera);
+      sim.fleet.cull(camera);
       const changedDetail = adapt?.(camera);
       // The clock changes the sun slightly every frame at sunrise. Let
       // the projected map follow it at 12 Hz while the landscape is far away.
@@ -575,6 +576,7 @@ async function boot() {
         labels.group.visible = env.tilt.enabled = false;
         drawDC?.(photo,false);
         drawStation?.(photo);
+        sim.fleet.cull(photo);
         adapt?.(photo);
         env.composer.render();
         labels.group.visible = true;

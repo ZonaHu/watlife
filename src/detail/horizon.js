@@ -9,7 +9,14 @@ export function horizon(scene, renderer) {
   const bushes=new THREE.IcosahedronGeometry(1,0);
   const items=[];
   const figure=distantFigure();
+  // Every sign has a texture of its own, so each one costs a draw call even when it is too small to see.
+  const signs=[], at=new THREE.Vector3();
   scene.traverse(obj=>{
+    if(obj.userData.lit!==undefined&&obj.geometry?.parameters?.height){
+      obj.updateWorldMatrix(true,false);
+      signs.push({obj,height:obj.geometry.parameters.height,distant:false});
+      return;
+    }
     const kind=obj.userData.horizon;
     if(!kind)return;
     const full=obj.geometry;
@@ -37,6 +44,12 @@ export function horizon(scene, renderer) {
     // The margin and hysteresis keep the near models through close approaches.
     const scale=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5/Math.max(1,camera.position.y-32);
     let changed=false;
+    const lens=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
+    for(const s of signs){
+      const px=lens*s.height/Math.max(1,camera.position.distanceTo(at.setFromMatrixPosition(s.obj.matrixWorld)));
+      const distant=px<(s.distant?.9:.8);
+      if(s.distant!==distant)s.obj.visible=!(s.distant=distant);
+    }
     for(const it of items){
       const distant=scale<it.limit*(it.distant?1.12:1);
       if(it.distant===distant)continue;

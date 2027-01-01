@@ -117,6 +117,8 @@ export class Sim {
       t.model = this.fleet.makeTrain(i, ends[t.line % 2], 501 + i * 3);
       this.group.add(t.model.group);
     });
+    this.fleet.build();
+    this.group.add(this.fleet.group);
   }
 
   _stepTrains(dt) {
@@ -208,6 +210,7 @@ export class Sim {
       }
       t.model.setDoors(t.side, t.door);
     }
+    this.fleet.update();
   }
 
   // ================================================================ road traffic (closed-form, loops along each road)
