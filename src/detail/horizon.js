@@ -77,6 +77,14 @@ export function localLights(scene) {
       vec3 reach = pointLight.position - geometryPosition;
       if (pointLight.distance <= 0.0 || dot(reach,reach) < pointLight.distance*pointLight.distance) {
         ${begin}`)+'\n }\n }\n'+chunk.slice(end);
+  // Three writes this loop out once per light, and graphics drivers do the same to a loop of known length. With the
+  // 18 lamps on campus that doubled the compile time of a first visit, so keep it a loop and hide its length in a
+  // uniform. No lamp casts a shadow of its own, so that part can go.
+  const open='#pragma unroll_loop_start', close='#pragma unroll_loop_end', from=guarded.lastIndexOf(open,start);
+  const looped=guarded.slice(0,from)+guarded.slice(from+open.length)
+    .replace('i < NUM_POINT_LIGHTS','i < min( uLamps, NUM_POINT_LIGHTS )')
+    .replace(/#if defined\( USE_SHADOWMAP \) && \( UNROLLED[\s\S]*?#endif/,'').replace(close,'');
+  const lamps={value:1000};
   const seen=new Set();
   scene.traverse(object=>{
     const m=object.material;
@@ -86,7 +94,8 @@ export function localLights(scene) {
     m.customProgramCacheKey=()=>key+'-localLights';
     m.onBeforeCompile=function(shader,renderer){
       compile.call(this,shader,renderer);
-      shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',guarded);
+      shader.uniforms.uLamps=lamps;
+      shader.fragmentShader='uniform int uLamps;\n'+shader.fragmentShader.replace('#include <lights_fragment_begin>',looped);
     };
   });
 }

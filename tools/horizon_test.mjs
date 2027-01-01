@@ -49,7 +49,7 @@ for (const [i,obj] of scene.children.entries()) {
   assert.equal(obj.geometry,originals[i]);
   assert.ok(obj.visible);
 }
-const shader = {fragmentShader: '#include <lights_fragment_begin>'};
+const shader = {uniforms: {}, fragmentShader: '#include <lights_fragment_begin>'};
 let chained = false;
 subject.material.onBeforeCompile = () => { chained = true; };
 localLights(scene);
@@ -58,4 +58,6 @@ assert(chained);
 assert.match(shader.fragmentShader,/pointLight.distance <= 0.0/);
 assert.match(shader.fragmentShader,/getPointLightInfo/);
 assert.match(shader.fragmentShader,/getSpotLightInfo/);
+assert.match(shader.fragmentShader,/i < min\( uLamps, NUM_POINT_LIGHTS \)/); // still a loop, of a length the driver cannot know
+assert(shader.uniforms.uLamps.value >= 18);
 console.log('PASS near geometry restoration, LOD hysteresis, pose data, light falloff and shader chaining');

@@ -17,6 +17,32 @@ function paint(geo, c) {
   return geo;
 }
 
+const corners = new Map();
+/** The same shape as three's RoundedBoxGeometry without its texture coordinates, which kits drop and which take most of its time. */
+export function roundedBox(w, h, d, segments, radius) {
+  const n = segments * 2 + 1;
+  let t = corners.get(segments);
+  if (!t) {
+    const p = new THREE.BoxGeometry(1, 1, 1, n, n, n).toNonIndexed().attributes.position.array;
+    t = { side: new Int8Array(p.length), dir: new Float64Array(p.length) };
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.length; i += 3) {
+      for (let k = 0; k < 3; k++) t.side[i + k] = Math.sign(p[i + k]);
+      v.fromArray(p, i);
+      v.x -= Math.sign(v.x) * (0.5 / n); v.y -= Math.sign(v.y) * (0.5 / n); v.z -= Math.sign(v.z) * (0.5 / n);
+      v.normalize().toArray(t.dir, i);
+    }
+    corners.set(segments, t);
+  }
+  radius = Math.min(w / 2, h / 2, d / 2, radius);
+  const inner = [w / 2 - radius, h / 2 - radius, d / 2 - radius], pos = new Float32Array(t.dir.length);
+  for (let i = 0; i < pos.length; i++) pos[i] = inner[i % 3] * t.side[i] + t.dir[i] * radius;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(t.dir), 3));
+  return g;
+}
+
 /** Rotation about Y that turns local +z onto the ground direction (dx, dz). */
 export function frame(x, y, z, dx, dz, out = new THREE.Matrix4()) {
   return out.makeRotationY(Math.atan2(dx, dz)).setPosition(x, y, z);
@@ -43,8 +69,8 @@ export class Kit {
     _e.set(rx, ry, rz, 'YXZ');
     geo.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e), _one));
     if (this.frame) geo.applyMatrix4(this.frame);
-    if (geo.index) geo = geo.toNonIndexed();
     geo.deleteAttribute('uv');
+    if (geo.index) geo = geo.toNonIndexed();
     this.parts.push(paint(geo, colour(hex)));
     this.n++;
     return this;
