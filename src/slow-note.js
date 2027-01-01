@@ -6,9 +6,10 @@ export function slowNote() {
   const note = document.createElement('div'), text = document.createElement('p'), close = document.createElement('button');
   note.id = 'slow-note';
   note.setAttribute('role', 'status');
+  // “加速” and “acceleration” find the switch in Chrome, Edge and Firefox, whatever each one calls it.
   text.textContent = EN
-    ? 'This browser is not using your graphics card, so the campus will be slow. Search your browser settings for “graphics acceleration” or “hardware acceleration”, turn it on, then restart the browser.'
-    : '浏览器没有用上显卡，校园会很卡。在浏览器设置里搜“图形加速”或“硬件加速”，打开后重启浏览器。';
+    ? 'This browser isn’t using your graphics card, so it will be slow. Search its settings for “acceleration”, turn it on, then restart it.'
+    : '浏览器没有用上显卡，会很卡。在浏览器设置里搜“加速”，打开后重启浏览器。';
   close.type = 'button';
   close.textContent = '×';
   close.setAttribute('aria-label', EN ? 'Close' : '关闭');
