@@ -19,6 +19,8 @@ import { buildDetail, detailIds } from './detail/index.js';
 import { PRESETS, FILM_DURATION, TOUR, TOUR_DURATION, filmAt, view } from './shots.js';
 import { Kit } from './detail/kit.js';
 import { clamp, lerp, smoother } from './util.js';
+import { pace, rendererName, software } from './pace.js';
+import { slowNote } from './slow-note.js';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
@@ -48,6 +50,8 @@ async function boot() {
   const interactive = !CAPTURE && !params.has('coop') && !params.has('record');
   let dpr = CAPTURE ? 1 : Math.min(window.devicePixelRatio || 1, 2,
     interactive ? Math.max(1, Math.sqrt(2300000 / (innerWidth * innerHeight))) : 2);
+  // Without a graphics card no setting here makes it smooth, so say how to fix it.
+  if (interactive && software(rendererName(renderer.getContext()))) slowNote();
   renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
@@ -500,7 +504,8 @@ async function boot() {
       // the projected map follow it at 12 Hz while the landscape is far away.
       // Do not delay dragging, flying, touring or a manual change of sky.
       const shadow = env.sun.shadow;
-      shadow.autoUpdate = !adapt || camera.position.y < 300 || !!(tour || fly || arrival || follow);
+      // A device that cannot keep up gets 12 Hz everywhere.
+      shadow.autoUpdate = !env.state.eased && (!adapt || camera.position.y < 300 || !!(tour || fly || arrival || follow));
       const now = performance.now();
       const delta = Math.abs(shadowLight - env.state.tod);
       shadow.needsUpdate = shadow.autoUpdate || changedDetail || shadowView !== env.state.shadowView ||
@@ -528,21 +533,13 @@ async function boot() {
     camera.updateProjectionMatrix();
     env.resize(window.innerWidth, window.innerHeight, dpr);
   });
-  // Slow devices: when the frame rate stays low, render at a lower resolution (never below 1x, never back up).
-  const scaler = {
-    slow: 0, steps: 0,
-    tick(dt) {
-      if (dt > 0.25 || document.hidden || (game && game.loading)) return;
-      this.slow = dt > 1 / 38 ? this.slow + dt : Math.max(0, this.slow - dt * 2);
-      if (this.slow < 2.5 || dpr <= 1) return;
-      this.slow = 0; this.steps++;
-      dpr = Math.max(1, dpr - 0.25);
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-      env.resize(window.innerWidth, window.innerHeight, dpr);
-    },
-    get dpr() { return dpr; },
-  };
+  // Slow devices: fewer pixels, then plainer light. See pace.js.
+  const scaler = pace({ dpr, floor: interactive ? 0.5 : 1, ease: interactive ? env.ease : null, size(v) {
+    dpr = v;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    env.resize(window.innerWidth, window.innerHeight, dpr);
+  } });
   if (interactive) env.sun.shadow.mapSize.set(2048, 2048);
 
   applyTod(1);
@@ -685,7 +682,7 @@ async function boot() {
         requestAnimationFrame(loop);
         return;
       }
-      scaler.tick((now - last0) / 1000);
+      if (!document.hidden && !game?.loading) scaler.tick((now - last0) / 1000);
       if (Math.floor(now / 2000) !== Math.floor(last0 / 2000)) refreshStats();
       streetFrame?.(dt);
       if (game && !arrival) game.frame(dt);

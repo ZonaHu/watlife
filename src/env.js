@@ -102,7 +102,7 @@ export function buildEnv(renderer, scene, camera, half, sky, interactive=false) 
     };
   }
 
-  const state = { tod: -1, night: 1, shadowView: 0 };
+  const state = { tod: -1, night: 1, shadowView: 0, eased: false };
   const tmp = new THREE.Color();
 
   function setTod(tod, hooks) {
@@ -177,7 +177,18 @@ export function buildEnv(renderer, scene, camera, half, sky, interactive=false) 
     tilt.uniforms.uAspect.value = w / h;
   }
 
-  return { composer, bloom, tilt, sun, hemi, setTod, resize, state, fitShadow };
+  /** Plainer light for a device that cannot keep up: no glow, and a smaller shadow map. Neither needs new shaders. */
+  function ease(on) {
+    state.eased = on;
+    bloom.enabled = !on;
+    sun.shadow.mapSize.setScalar(on ? 1024 : 2048);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    fitShadow(fit.x, fit.z, fit.r, true);
+    state.shadowView++;
+  }
+
+  return { composer, bloom, tilt, sun, hemi, setTod, resize, state, fitShadow, ease };
 }
 
 // The side a shadow is drawn from, as three's shadow pass chooses it.
