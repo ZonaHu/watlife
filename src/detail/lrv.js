@@ -294,18 +294,99 @@ function cabinMaterial(uniform, params) {
   return mat;
 }
 
+/**
+ * Draws the parts of all trains with one call per material. Drawn one by one, four trains took more than half of the
+ * draw calls in the campus view. The parts keep their own shapes and follow the module they belong to.
+ */
+function fleetBatches(mats) {
+  const lots = new Map(), trains = [], m4 = new THREE.Matrix4(), group = new THREE.Group();
+  const small = new Set([mats.lights, mats.head, mats.tail]);
+  const view = new THREE.Frustum(), ball = new THREE.Sphere(new THREE.Vector3(), 14);
+  let seen = true;
+  return {
+    group,
+    /** Take the meshes out of a train that still stands at the origin, so a part's world matrix is its place in the module. */
+    take(train) {
+      train.group.updateMatrixWorld(true);
+      const sets = train.modules.map((mod) => {
+        const parts = [];
+        mod.traverse((o) => {
+          if (!o.isMesh) return;
+          const at = o.matrixWorld.clone(), leaf = o.parent.userData.e ? o.parent : null;
+          for (const mat of o.material === mats.glass ? [mats.glassBack, mats.glass] : [o.material]) {
+            const key = mat.uuid + o.castShadow + o.receiveShadow;
+            let lot = lots.get(key);
+            if (!lot) lots.set(key, (lot = { mat, cast: o.castShadow, receive: o.receiveShadow, order: o.renderOrder, parts: [], decal: !!mat.map }));
+            const part = { at, leaf, lot, geo: o.geometry, id: 0 };
+            lot.parts.push(part); parts.push(part);
+          }
+        });
+        const inner = mod.children[0];
+        inner.clear();
+        return { mod, inner, parts, shown: true, pose: new THREE.Matrix4().makeScale(0, 0, 0) };
+      });
+      trains.push({ train, sets });
+    },
+    build() {
+      for (const lot of lots.values()) {
+        const geos = [...new Set(lot.parts.map((p) => p.geo))];
+        const mesh = lot.mesh = new THREE.BatchedMesh(lot.parts.length, geos.reduce((n, g) => n + g.attributes.position.count, 0), geos.reduce((n, g) => n + (g.index ? g.index.count : 0), 0), lot.mat);
+        const ids = new Map(geos.map((g) => [g, mesh.addGeometry(g)]));
+        for (const p of lot.parts) p.id = mesh.addInstance(ids.get(p.geo));
+        mesh.castShadow = lot.cast; mesh.receiveShadow = lot.receive;
+        // lettering lies on the solid paint, so it goes before everything else that is see-through
+        mesh.renderOrder = lot.decal && lot.mat.transparent ? -1 : lot.order;
+        mesh.frustumCulled = false; // the trains are spread over the whole map; big parts are checked one by one instead
+        mesh.perObjectFrustumCulled = !lot.decal && !small.has(lot.mat);
+        mesh.sortObjects = lot.mat.transparent && !lot.decal;
+        group.add(mesh);
+      }
+    },
+    update() {
+      for (const { train, sets } of trains) {
+        for (const set of sets) {
+          const { mod, inner, parts, pose } = set;
+          if (set.shown !== mod.visible) { set.shown = mod.visible; for (const p of parts) p.lot.mesh.setVisibleAt(p.id, mod.visible); }
+          if (!mod.visible) continue;
+          mod.updateMatrix();
+          const moved = !pose.equals(mod.matrix);
+          if (!moved && !train.doorsMoved) continue;
+          pose.copy(mod.matrix);
+          for (const p of parts) {
+            if (p.leaf && train.doorsMoved) { p.leaf.updateMatrix(); p.at.multiplyMatrices(inner.matrix, p.leaf.matrix); }
+            if (moved || p.leaf) p.lot.mesh.setMatrixAt(p.id, m4.multiplyMatrices(mod.matrix, p.at));
+          }
+        }
+        train.doorsMoved = false;
+      }
+    },
+    /** With no train in view, skip every batch but the ones that throw shadows, which may still fall into the picture. */
+    cull(camera) {
+      camera.updateMatrixWorld();
+      view.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      const now = trains.some(({ sets }) => sets.some(({ mod }) => { ball.center.copy(mod.position); return mod.visible && view.intersectsSphere(ball); }));
+      if (now === seen) return;
+      seen = now;
+      for (const lot of lots.values()) if (!lot.cast) lot.mesh.visible = seen;
+    },
+  };
+}
+
 /** Shared materials and geometry for every train on the line. */
 export function createFleet(clip, cabin) {
   const mats = {
     shell: panelled(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.26, metalness: 0.12, clippingPlanes: clip })),
     nose: livery(new THREE.MeshStandardMaterial({ roughness: 0.24, metalness: 0.1, clippingPlanes: clip })),
     inner: cabinMaterial(cabin, { clippingPlanes: clip }),
-    glass: glassMaterial('#18212a', 0.5, clip),
+    // two one-sided materials: for a see-through two-sided one, three draws both sides too, but looks its shader up again every time
+    glassBack: Object.assign(glassMaterial('#18212a', 0.5, clip), { side: THREE.BackSide }),
+    glass: Object.assign(glassMaterial('#18212a', 0.5, clip), { side: THREE.FrontSide }),
     lights: new THREE.MeshBasicMaterial({ color: '#fff2d6', clippingPlanes: clip, toneMapped: false }),
     head: new THREE.MeshBasicMaterial({ color: '#ffffff', clippingPlanes: clip, toneMapped: false }),
     tail: new THREE.MeshBasicMaterial({ color: '#ff3020', clippingPlanes: clip, toneMapped: false }),
     lamps: new THREE.MeshBasicMaterial({ vertexColors: true, clippingPlanes: clip, toneMapped: false }),
   };
+  const batches = fleetBatches(mats);
   const decals = new Map();
   const decal = (key, make) => { let d = decals.get(key); if (!d) decals.set(key, (d = make())); const c = d.clone(); c.material.clippingPlanes = clip; return c; };
   mats.head.color.setRGB(10,11,12);
@@ -374,9 +455,9 @@ export function createFleet(clip, cabin) {
           m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); m.position.set(x, y, noseAt(x, y)).addScaledVector(n, out); inner.add(m);
         };
         for (const sx of [-1, 1]) { on(new THREE.Mesh(lampG, lampMat), sx * 0.78, 0.83, 0.004); on(new THREE.Mesh(markG, lampMat), sx * 0.56, 2.72, 0.004); }
-        const board = sign(1.05, 0.2, [{ t: dest, size: 0.8, color: '#ffb52e', weight: 700 }], { bg: '#0b0c0e', lit: true, px: 270 });
+        const board = decal('front' + dest, () => sign(1.05, 0.2, [{ t: dest, size: 0.8, color: '#ffb52e', weight: 700 }], { bg: '#0b0c0e', lit: true, px: 270 }));
         on(board, 0, 2.5, 0.012);
-        const num = bare(sign(0.5, 0.2, [{ t: String(number), size: 0.8, color: '#1b4c9c', weight: 700 }], { bg: 'rgba(0, 0, 0, 0)', px: 270 }));
+        const num = decal('no' + number, () => bare(sign(0.5, 0.2, [{ t: String(number), size: 0.8, color: '#1b4c9c', weight: 700 }], { bg: 'rgba(0, 0, 0, 0)', px: 270 })));
         for (const sx of [-1, 1]) {
           const n = num.clone();
           n.position.set(sx * (HW + 0.006), 0.86, 1.1);
@@ -389,10 +470,13 @@ export function createFleet(clip, cabin) {
       modules.push(mod);
     });
     const v = new THREE.Vector3();
-    return {
-      group, modules, doors,
+    let doorSide = 0, doorOpen = 0;
+    const train = {
+      group, modules, doors, doorsMoved: false,
       /** side: +1 left of travel, -1 right; k: 0 shut .. 1 open */
       setDoors(side, k) {
+        if (k === doorOpen && (side === doorSide || !k)) return;
+        doorSide = side; doorOpen = k; train.doorsMoved = true;
         for (const d of doors) {
           const o = d.side === side ? k : 0;
           for (const g of d.leaves) {
@@ -414,6 +498,8 @@ export function createFleet(clip, cabin) {
         return out;
       },
     };
+    batches.take(train);
+    return train;
   }
-  return { mats, makeTrain };
+  return { mats, makeTrain, group: batches.group, build: batches.build, update: batches.update, cull: batches.cull };
 }
