@@ -7,7 +7,7 @@ const data = JSON.parse(readFileSync('public/campus.json', 'utf8'));
 const map = campus(data);
 
 // ---- buildings: the codes on a student's schedule, each once
-for (const code of ['MC', 'M3', 'DC', 'E7', 'QNC', 'TC', 'RCH', 'OPT', 'STC', 'AL', 'HH', 'PAC', 'NH', 'V1', 'REV', 'CMH', 'UWP']) assert.ok(map.get(code), `${code} cannot be picked`);
+for (const code of ['MC', 'M3', 'DC', 'E7', 'QNC', 'TC', 'RCH', 'OPT', 'STC', 'AL', 'HH', 'PAC', 'NH', 'V1', 'REV', 'CMH', 'UWP', 'SJ2']) assert.ok(map.get(code), `${code} cannot be picked`);
 assert.equal(map.get('PSE'), undefined, 'E7 should be listed under the code students use');
 assert.equal(new Set(map.list.map((b) => b.code)).size, map.list.length);
 assert.ok(map.list.length >= 55 && map.list.every((b) => b.name && b.doors.length), 'a building has no name or no door');

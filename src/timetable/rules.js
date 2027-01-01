@@ -9,7 +9,7 @@ export const NAME = 24; // characters in a course name
 export const KEY = 'watlife-timetable-v1';
 
 const CODE = { PSE: 'E7' }; // the map's reference → the code on a student's schedule
-const UNCODED = { 'Mathematics 3': 'M3', 'Claudette Millar Hall': 'CMH' }; // on the map without a reference
+const UNCODED = { 'Mathematics 3': 'M3', 'Claudette Millar Hall': 'CMH', "St. Jerome's Academic Centre SJ2": 'SJ2' }; // on the map without a reference
 const HOMES = new Set(['V1', 'REV', 'MKV', 'UWP', 'CMH', 'MHR', 'STJ', 'REN', 'CGR', 'UTD']);
 
 // An example week for a first-year engineering student. The course codes are real, the times and rooms are made up.
