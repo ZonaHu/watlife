@@ -30,6 +30,7 @@ Run `pnpm test`, `pnpm build` and `pnpm build:pages` before you call a change do
 | Rooms inside buildings | `src/life/rooms.js` (shared sets), `src/life/realrooms.js` (DC and E7) |
 | Camera, frame loop, side panel | `src/main.js` |
 | Light, sky, bloom | `src/env.js` |
+| What slow devices give up | `src/pace.js` |
 | Trains, traffic, background walkers, geese | `src/sim.js` |
 | Close-up models | `src/detail/` |
 | Campus ride at eye level (`/?ride`): sky, surfaces, glass, plants, rider, cars | `src/ride/` |

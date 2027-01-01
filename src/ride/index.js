@@ -15,6 +15,7 @@ import { trafficCar, carPaint, parkingView } from './car.js';
 import { buildTrip } from './trip.js';
 import { bumpMap, crowdAside, trainPush } from './bumps.js';
 import { along } from './steer.js';
+import { pace } from '../pace.js';
 
 const t = (zh, en) => (EN ? en : zh);
 const STOPS = [['dc', 'DC', 'Davis Centre'], ['mc', 'MC', t('数学楼', 'Math & Computer')], ['dp', 'LIB', 'Dana Porter'], ['qnc', 'QNC', t('量子纳米中心', 'Quantum-Nano')], ['e7', 'PSE', 'E7'], ['slc', 'SLC', 'SLC'], ['pac', 'PAC', 'PAC'], ['v1', 'V1', 'V1'], ['rch', 'RCH', 'RCH'], ['stc', 'STC', t('理科教学楼', 'Science Teaching')], ['hh', 'HH', t('文科楼', 'Hagey Hall')], ['rev', 'REV', 'REV'], ['opt', 'OPT', t('视光学院', 'Optometry')], ['uwp', 'UWP', 'UWP']];
@@ -329,12 +330,12 @@ export async function startRide({ data, scene, sim, camera, renderer, env, detai
     if (!trip || trip.on) aside.step({ x: pos.x, y: pos.y, z: pos.z, heading, speed, wide: car ? 2.4 : trip ? .95 : 1.15, back: first ? .8 : camD + .6, dt: dt * (trip?.on ? trip.rate : 1) });
   }
   const advance = api.advance = (dt) => { if (dt > 0) sim.step(dt * (trip?.on ? trip.rate : 1)); sim.update(); makeWay(dt); clearRoad(); frame(dt); };
-  let last = null, slow = 0;
+  let last = null;
+  const pacer = pace({ dpr, size(v) { dpr = v; size(); } }); // slow devices: fewer pixels
   const loop = (now) => {
     requestAnimationFrame(loop); if (api.hold) return;
     last ??= now; const real = (now - last) / 1000, dt = Math.min(.05, real); last = now;
-    // slow devices: fewer pixels, never below 1x
-    if (real < .25 && !document.hidden) { slow = real > 1 / 40 ? slow + real : Math.max(0, slow - real * 2); if (slow > 2 && dpr > 1) { slow = 0; dpr = Math.max(1, dpr - .25); size(); } }
+    if (!document.hidden) pacer.tick(real);
     advance(dt);
   };
   marks.push(['world', Math.round(performance.now())]); parking(pos.x, pos.z); aim(0); lamps(); setLight();
